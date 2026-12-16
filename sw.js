@@ -1,6 +1,6 @@
 // Service worker: deixa o app instalável, abre SEM INTERNET (usa a última cópia salva) e abre o app ao tocar na notificação.
-const CACHE = "central-v12";
-const LIBS = "base-libs-v1";
+const CACHE = "central-v13";
+const LIBS = "base-libs-v2";
 const ARQ = ["./", "index.html", "manifest.json", "logo-192.png", "logo-512.png", "logo-96.png", "protemaxi.png", "icon.svg"];
 const CDN = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"];
 self.addEventListener("install", e => {
@@ -16,7 +16,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(req.url);
   // bibliotecas (Supabase, leitor de planilha…): usa a cópia salva e atualiza por trás
   if (u.hostname === "cdn.jsdelivr.net" || u.hostname === "cdnjs.cloudflare.com") {
-    e.respondWith(caches.open(LIBS).then(async c => { const hit = await c.match(req); const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => hit); return hit || net; }));
+    e.respondWith(caches.open(LIBS).then(async c => { const hit = await c.match(req); const net = fetch(req).then(r => { if (r.ok || r.type === "opaque") c.put(req, r.clone()); return r; }).catch(() => hit); return hit || net; }));
     return;
   }
   if (u.origin !== location.origin) return;
