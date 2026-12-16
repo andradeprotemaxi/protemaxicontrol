@@ -2677,7 +2677,8 @@ const UNI_K = 0.48, UNI_KS = Math.sqrt(1 - UNI_K * UNI_K);
 const UNI_SUN = 96, UNI_ORB0 = 200, UNI_ORBD = 46, UNI_BELT = 120, UNI_TW = 512, UNI_TH = 256, UNI_VAGAS = 4;
 const UNI = { wrap: null, cv: null, ctx: null, W: 0, H: 0, dpr: 1, raf: 0, cam: { x: 0, y: 0, z: .4 }, tg: { x: 0, y: 0, z: .4 }, fitZ: .4,
   bodies: [], orbits: [], Rmax: 600, focus: null, hover: null, tex: {}, sunTex: null, bg: null, ptr: new Map(), pinch: null, drag: null, frame: 0,
-  sig: '', font: 'sans-serif', sunSpr: null, sunKey: '', logo: null };
+  sig: '', font: 'sans-serif', sunSpr: null, sunKey: '', logo: null, K: .48, KS: Math.sqrt(1 - .48 * .48), yaw: 0, vYaw: 0, vK: 0, vRot: 0, vP: 0 };
+const uniSetK = k => { UNI.K = Math.max(.1, Math.min(.995, k)); UNI.KS = Math.sqrt(1 - UNI.K * UNI.K); };
 
 /* ---------- ruído (determinístico por semente) ---------- */
 function uniRng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -2816,13 +2817,13 @@ function uniSunTexture() {
 }
 
 /* ---------- desenho de uma esfera iluminada ---------- */
-function uniGeo(D, tilt) {
-  const R = D / 2, ca = Math.cos(tilt), sa = Math.sin(tilt), n = D * D, g = { D, v: new Int16Array(n).fill(-1), lon: new Float32Array(n), nx: new Float32Array(n), ny: new Float32Array(n), nz: new Float32Array(n), fy: new Float32Array(n), a: new Uint8Array(n) };
+function uniGeo(D, tilt, pitch = 0) {
+  const R = D / 2, ca = Math.cos(tilt), sa = Math.sin(tilt), cp = Math.cos(pitch), sp = Math.sin(pitch), n = D * D, g = { D, p: pitch, v: new Int16Array(n).fill(-1), lon: new Float32Array(n), nx: new Float32Array(n), ny: new Float32Array(n), nz: new Float32Array(n), fy: new Float32Array(n), a: new Uint8Array(n) };
   for (let py = 0; py < D; py++) for (let px = 0; px < D; px++) {
     const i = py * D + px, x = (px + .5 - R) / R, y = (py + .5 - R) / R, r2 = x * x + y * y; if (r2 > 1 + 2.5 / R) continue;
-    const q = Math.min(1, r2), nz = Math.sqrt(1 - q), rx = x * ca + y * sa, ry = -x * sa + y * ca;
+    const q = Math.min(1, r2), nz = Math.sqrt(1 - q), py2 = y * cp - nz * sp, pz = y * sp + nz * cp, rx = x * ca + py2 * sa, ry = -x * sa + py2 * ca;
     const vf = Math.min(UNI_TH - 1.001, Math.max(0, (.5 + Math.asin(Math.max(-1, Math.min(1, ry))) / Math.PI) * UNI_TH - .5)); g.v[i] = vf | 0; g.fy[i] = vf - (vf | 0);
-    g.lon[i] = Math.atan2(rx, nz) / 6.2832; g.nx[i] = x; g.ny[i] = y; g.nz[i] = nz; g.a[i] = r2 <= 1 - 2 / R ? 255 : Math.max(0, Math.min(255, (1 - (Math.sqrt(r2) - 1 + 1 / R) * R / 2.5) * 255));
+    g.lon[i] = Math.atan2(rx, pz) / 6.2832; g.nx[i] = x; g.ny[i] = y; g.nz[i] = nz; g.a[i] = r2 <= 1 - 2 / R ? 255 : Math.max(0, Math.min(255, (1 - (Math.sqrt(r2) - 1 + 1 / R) * R / 2.5) * 255));
   }
   return g;
 }
@@ -2896,7 +2897,7 @@ function uniData() {
 VIEWS.universo = el => {
   const gs = uniGrupos(), n = gs.length, no = gs.filter(x => x.ouro).length, nc = lista('cliente').length;
   el.innerHTML = `<div class="tools uniTop"><button class="btn" id="uniVolta">← Lista de clientes</button><span class="muted">🪐 Universo Protemaxi · <b>${n}</b> planeta${n === 1 ? '' : 's'} (${nc} conta${nc === 1 ? '' : 's'}) · <b style="color:var(--ouro)">${no} ouro</b> · ${n - no} prata</span></div>
-    <div id="uniHost" class="uni-host"></div><p class="muted uni-tip">Arraste para navegar · role ou use dois dedos para aproximar · toque num planeta para voar até ele · ouro nas órbitas de dentro, prata nos cinturões · luas são as outras contas do mesmo grupo · planetas apagados são órbitas livres.</p>`;
+    <div id="uniHost" class="uni-host"></div><p class="muted uni-tip">Arraste para girar o sistema em 360° · toque num planeta e arraste para girar o planeta em 360° · botão direito ou Shift + arrastar move o mapa (no celular, dois dedos) · role ou pinça para aproximar · ⌂ volta à visão geral.</p>`;
   $('#uniVolta', el).onclick = () => go('clientes');
   setTimeout(uniMount);
 };
@@ -2922,16 +2923,23 @@ function uniBuild() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && uniIsFull()) uniFull(false); });
   const cv = UNI.cv;
   cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); uniZoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .0045), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); UNI.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (UNI.ptr.size === 2) { const [a, b] = [...UNI.ptr.values()]; UNI.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: UNI.tg.z }; UNI.drag = null; }
-    else UNI.drag = { x: e.clientX, y: e.clientY, cx: UNI.tg.x, cy: UNI.tg.y, m: 0 }; });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); UNI.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); UNI.vYaw = UNI.vK = UNI.vRot = UNI.vP = 0;
+    if (UNI.ptr.size === 2) { const [a, b] = [...UNI.ptr.values()]; UNI.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: UNI.tg.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, cx: UNI.tg.x, cy: UNI.tg.y }; UNI.drag = null; return; }
+    const pan = e.button === 1 || e.button === 2 || e.shiftKey, f = UNI.focus;
+    UNI.drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, cx: UNI.tg.x, cy: UNI.tg.y, m: 0, modo: pan ? 'mapa' : f && f !== 'sun' ? 'planeta' : 'sistema' }; });
   cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
     if (UNI.ptr.has(e.pointerId)) UNI.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (UNI.pinch && UNI.ptr.size === 2) { const [a, b] = [...UNI.ptr.values()]; uniSetZ(UNI.pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / (UNI.pinch.d || 1)); return; }
-    const d = UNI.drag; if (d) { const dx = e.clientX - d.x, dy = e.clientY - d.y; d.m = Math.max(d.m, Math.abs(dx) + Math.abs(dy)); if (d.m > 6) { if (UNI.focus) { const f = uniFocusPos(); d.cx = f[0]; d.cy = f[1]; UNI.focus = null; uniCard(); d.x = e.clientX; d.y = e.clientY; return; } UNI.tg.x = d.cx - dx / UNI.cam.z; UNI.tg.y = d.cy - dy / UNI.cam.z; UNI.cam.x = UNI.tg.x; UNI.cam.y = UNI.tg.y; } return; }
+    if (UNI.pinch && UNI.ptr.size === 2) { const [a, b] = [...UNI.ptr.values()], P = UNI.pinch; uniSetZ(P.z * Math.hypot(a.x - b.x, a.y - b.y) / (P.d || 1));
+      if (!UNI.focus) { UNI.tg.x = P.cx - ((a.x + b.x) / 2 - P.mx) / UNI.cam.z; UNI.tg.y = P.cy - ((a.y + b.y) / 2 - P.my) / UNI.cam.z; } return; }
+    const d = UNI.drag; if (d) { const dx = e.clientX - d.x, dy = e.clientY - d.y, sx = e.clientX - d.lx, sy = e.clientY - d.ly; d.lx = e.clientX; d.ly = e.clientY; d.m = Math.max(d.m, Math.abs(dx) + Math.abs(dy)); if (d.m <= 6) return;
+      if (d.modo === 'planeta' && UNI.focus && UNI.focus !== 'sun') { const b = UNI.focus, k = 1 / (Math.PI * 2 * Math.max(40, b.sr)); b.uRot = (b.uRot || 0) - sx * k; b.uP = Math.max(-1.45, Math.min(1.45, (b.uP || 0) + sy * k * 3.1416)); UNI.vRot = -sx * k; UNI.vP = sy * k * 3.1416; cv.style.cursor = 'grabbing'; return; }
+      if (d.modo === 'sistema') { UNI.yaw += sx * .004; uniSetK(UNI.K - sy * .0025); UNI.vYaw = sx * .004; UNI.vK = -sy * .0025; cv.style.cursor = 'grabbing'; return; }
+      if (UNI.focus) { const f = uniFocusPos(); d.cx = f[0]; d.cy = f[1]; UNI.focus = null; uniCard(); d.x = e.clientX; d.y = e.clientY; d.m = 7; return; }
+      UNI.tg.x = d.cx - dx / UNI.cam.z; UNI.tg.y = d.cy - dy / UNI.cam.z; UNI.cam.x = UNI.tg.x; UNI.cam.y = UNI.tg.y; return; }
     if (e.pointerType === 'mouse') { const h = uniHit(mx, my); if (h !== UNI.hover) { UNI.hover = h; cv.style.cursor = h ? 'pointer' : 'grab'; } uniTip(h, mx, my); } });
-  const up = e => { const r = cv.getBoundingClientRect(), d = UNI.drag; UNI.ptr.delete(e.pointerId); if (UNI.ptr.size < 2) UNI.pinch = null;
-    if (d && d.m <= 6 && e.type === 'pointerup') uniSelect(uniHit(e.clientX - r.left, e.clientY - r.top)); UNI.drag = null; };
+  const up = e => { const r = cv.getBoundingClientRect(), d = UNI.drag; UNI.ptr.delete(e.pointerId); if (UNI.ptr.size < 2) UNI.pinch = null; cv.style.cursor = 'grab';
+    if (d && d.m <= 6 && e.type === 'pointerup') { UNI.vYaw = UNI.vK = UNI.vRot = UNI.vP = 0; uniSelect(uniHit(e.clientX - r.left, e.clientY - r.top)); } UNI.drag = null; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('pointerleave', () => { if (UNI.hover) { UNI.hover = null; uniTip(null); } });
   cv.addEventListener('dblclick', e => { const r = cv.getBoundingClientRect(); uniZoomBy(2, e.clientX - r.left, e.clientY - r.top); });
@@ -2978,7 +2986,7 @@ function uniZoomBy(f, mx, my) {
   const old = UNI.tg.z; uniSetZ(old * f);
   if (!UNI.focus && mx != null) { const wx = UNI.tg.x + (mx - UNI.W / 2) / old, wy = UNI.tg.y + (my - UNI.H / 2) / old; UNI.tg.x = wx - (mx - UNI.W / 2) / UNI.tg.z; UNI.tg.y = wy - (my - UNI.H / 2) / UNI.tg.z; }
 }
-function uniHome() { UNI.focus = null; UNI.tg.x = 0; UNI.tg.y = 0; UNI.tg.z = UNI.fitZ; uniCard(); }
+function uniHome() { UNI.yaw = 0; uniSetK(.48); UNI.vYaw = UNI.vK = UNI.vRot = UNI.vP = 0; UNI.focus = null; UNI.tg.x = 0; UNI.tg.y = 0; UNI.tg.z = UNI.fitZ; uniCard(); }
 const uniFocusPos = () => UNI.focus === 'sun' ? [0, 0] : UNI.focus ? [UNI.focus.x, UNI.focus.y] : [UNI.tg.x, UNI.tg.y];
 function uniSelect(h) {
   if (!h) return;
@@ -3030,7 +3038,7 @@ function uniCard() {
 /* ---------- laço de desenho ---------- */
 function uniSprite(b, D, L, rot) {
   const tex = UNI.tex[b.k]; if (!tex) return null;
-  if (!b.geo || b.geo.D !== D) b.geo = uniGeo(D, b.tilt);
+  if (!b.geo || b.geo.D !== D || b.geo.p !== (b.uP || 0)) b.geo = uniGeo(D, b.tilt, b.uP || 0);
   if (!b.spr || b.spr.width !== D) { b.spr = document.createElement('canvas'); b.spr.width = b.spr.height = D; }
   uniPaint(b.spr, b.geo, tex, rot, L, b.st, { vaga: !b.g }); return b.spr;
 }
@@ -3039,7 +3047,12 @@ function uniLoop() {
   UNI.raf = requestAnimationFrame(uniLoop); UNI.frame++;
   const { ctx, W, H, cam, tg } = UNI; if (!W) return;
   const T = Date.now() / 1000;
-  for (const b of UNI.bodies) { const a = b.a0 + b.w * T, X = Math.cos(a) * b.orb, Z = Math.sin(a) * b.orb; b.x = X; b.y = Z * UNI_K; b.z = Z; }
+  if (!UNI.drag) { /* depois de soltar, o giro desliza e para devagar */
+    if (Math.abs(UNI.vYaw) > 1e-4 || Math.abs(UNI.vK) > 1e-4) { UNI.yaw += UNI.vYaw; uniSetK(UNI.K + UNI.vK); UNI.vYaw *= .9; UNI.vK *= .8; }
+    const fb = UNI.focus && UNI.focus !== 'sun' ? UNI.focus : null;
+    if (fb && (Math.abs(UNI.vRot) > 1e-5 || Math.abs(UNI.vP) > 1e-4)) { fb.uRot = (fb.uRot || 0) + UNI.vRot; fb.uP = Math.max(-1.45, Math.min(1.45, (fb.uP || 0) + UNI.vP)); UNI.vRot *= .92; UNI.vP *= .8; } }
+  const cY = Math.cos(UNI.yaw), sY = Math.sin(UNI.yaw);
+  for (const b of UNI.bodies) { const a = b.a0 + b.w * T, X0 = Math.cos(a) * b.orb, Z0 = Math.sin(a) * b.orb, X = X0 * cY - Z0 * sY, Z = X0 * sY + Z0 * cY; b.x = X; b.y = Z * UNI.K; b.z = Z; }
   if (UNI.focus) { const p = uniFocusPos(), cd = W < 700 && $('#uniCard') ? $('#uniCard').offsetHeight * .5 + 8 : 0; tg.x = p[0]; tg.y = p[1] + cd / cam.z; }
   const e = .12; cam.x += (tg.x - cam.x) * e; cam.y += (tg.y - cam.y) * e; cam.z *= Math.pow(tg.z / cam.z, e);
   /* texturas: uma por quadro (a do planeta em foco primeiro); cada estilo é gerado uma vez só */
@@ -3054,7 +3067,7 @@ function uniLoop() {
   /* órbitas */
   const [cx, cy] = uniW2S(0, 0), fo = UNI.focus && UNI.focus !== 'sun' ? UNI.focus.orb : -1, ho = UNI.hover && UNI.hover !== 'sun' ? UNI.hover.orb : -1;
   ctx.lineWidth = 1;
-  for (const o of UNI.orbits) { const on = o.r === fo || o.r === ho; ctx.strokeStyle = on ? 'rgba(245,197,66,.55)' : o.ouro ? 'rgba(245,197,66,.16)' : 'rgba(255,255,255,.08)'; if (!o.ouro) ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.ellipse(cx, cy, o.r * cam.z, o.r * UNI_K * cam.z, 0, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]); }
+  for (const o of UNI.orbits) { const on = o.r === fo || o.r === ho; ctx.strokeStyle = on ? 'rgba(245,197,66,.55)' : o.ouro ? 'rgba(245,197,66,.16)' : 'rgba(255,255,255,.08)'; if (!o.ouro) ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.ellipse(cx, cy, o.r * cam.z, o.r * UNI.K * cam.z, 0, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]); }
   /* brilho do sol */
   const sr = UNI_SUN * cam.z;
   ctx.globalCompositeOperation = 'lighter';
@@ -3065,11 +3078,11 @@ function uniLoop() {
   const drawBody = b => {
     const [sx, sy] = uniW2S(b.x, b.y), r = b.R * cam.z; b.sx = sx; b.sy = sy; b.sr = r;
     if (sx < -r * 3 || sx > W + r * 3 || sy < -r * 3 || sy > H + r * 3) return;
-    const lx = -b.x, ly = -b.z * UNI_K, lz = -b.z * UNI_KS, ll = Math.hypot(lx, ly, lz) || 1, L = [lx / ll, ly / ll, lz / ll];
+    const lx = -b.x, ly = -b.z * UNI.K, lz = -b.z * UNI.KS, ll = Math.hypot(lx, ly, lz) || 1, L = [lx / ll, ly / ll, lz / ll];
     if (b.moons) uniMoons(b, sx, sy, r, L, T, true);
     if (b.ring) uniRing(b, sx, sy, r, L, true);
-    const D = Math.max(16, Math.min(440, Math.round(r * 2 * Math.min(1.5, UNI.dpr) / 8) * 8)), rot = b.spin * T;
-    const key = D + ':' + L.map(v => Math.round(v * 30)).join(',') + ':' + Math.round(rot * (D > 120 ? 400 : D > 40 ? 60 : 12)) + (b.g ? 'c' : 'v') + (UNI.tex[b.k] ? 't' : '');
+    const D = Math.max(16, Math.min(440, Math.round(r * 2 * Math.min(1.5, UNI.dpr) / 8) * 8)), rot = b.spin * T + (b.uRot || 0);
+    const key = D + ':' + (b.uP || 0).toFixed(2) + ':' + L.map(v => Math.round(v * 30)).join(',') + ':' + Math.round(rot * (D > 120 ? 400 : D > 40 ? 60 : 12)) + (b.g ? 'c' : 'v') + (UNI.tex[b.k] ? 't' : '');
     if (key !== b.key && (budget > 0 || !b.spr || b === UNI.focus)) { if (uniSprite(b, D, L, rot)) { b.key = key; budget--; } }
     if (b.spr && UNI.tex[b.k]) ctx.drawImage(b.spr, sx - r, sy - r, r * 2, r * 2);
     else { const q = ctx.createRadialGradient(sx + L[0] * r * .5, sy + L[1] * r * .5, r * .1, sx, sy, r); q.addColorStop(0, `rgb(${b.st.atm.join(',')})`); q.addColorStop(1, '#08090b'); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.fill(); }
@@ -3117,13 +3130,13 @@ function uniMoons(b, sx, sy, r, L, T, back) {
   for (let i = 0; i < b.moons; i++) {
     const R = r * (b.ring ? 2.45 : 1.75) + i * r * .45, a = b.mo + i * 2.1 + T * (.35 - i * .06), dz = Math.sin(a);
     if ((dz < 0) !== back) continue;
-    const mx = sx + Math.cos(a) * R, my = sy + dz * R * UNI_K * .9, mr = Math.max(1.2, r * Math.max(.08, .16 - i * .02));
+    const mx = sx + Math.cos(a) * R, my = sy + dz * R * UNI.K * .9, mr = Math.max(1.2, r * Math.max(.08, .16 - i * .02));
     const g = ctx.createRadialGradient(mx + L[0] * mr * .6, my + L[1] * mr * .6, mr * .1, mx, my, mr); g.addColorStop(0, i % 2 ? '#e8dccb' : '#d9dde3'); g.addColorStop(.55, i % 2 ? '#8c7a66' : '#7c828c'); g.addColorStop(1, '#0b0c0e');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.2832); ctx.fill();
   }
 }
 function uniRing(b, sx, sy, r, L, back) {
-  const ctx = UNI.ctx, r1 = r * 1.35, r2 = r * 2.05, sq = UNI_K * .8 + .05, lit = .35 + .65 * Math.max(0, -L[2] * .3 + .7), col = b.k === 'urano' ? [170, 215, 225] : b.k === 'violeta' ? [200, 170, 240] : b.k === 'safira' ? [170, 205, 255] : b.k === 'rosa' ? [250, 200, 220] : b.k === 'esmeralda' ? [180, 235, 200] : [214, 196, 160];
+  const ctx = UNI.ctx, r1 = r * 1.35, r2 = r * 2.05, sq = Math.max(.04, Math.min(.98, Math.abs(Math.sin(Math.asin(Math.min(.99, UNI.K * .8 + .05)) - (b.uP || 0))))), lit = .35 + .65 * Math.max(0, -L[2] * .3 + .7), col = b.k === 'urano' ? [170, 215, 225] : b.k === 'violeta' ? [200, 170, 240] : b.k === 'safira' ? [170, 205, 255] : b.k === 'rosa' ? [250, 200, 220] : b.k === 'esmeralda' ? [180, 235, 200] : [214, 196, 160];
   if (r < 2) return;
   ctx.save(); ctx.translate(sx, sy); ctx.rotate(b.ringTilt);
   ctx.beginPath(); if (back) ctx.rect(-r2 - 2, -r2 - 2, r2 * 2 + 4, r2 + 2); else ctx.rect(-r2 - 2, 0, r2 * 2 + 4, r2 + 2); ctx.clip();
@@ -3137,8 +3150,9 @@ function uniRing(b, sx, sy, r, L, back) {
    ATUALIZAÇÕES — pop-up de novidades para toda a equipe
    (a cada versão nova: troque APP_VERSAO e acrescente no topo de NOVIDADES)
    ============================================================ */
-const APP_VERSAO = "2026.12.16-3";
+const APP_VERSAO = "2026.12.16-4";
 const NOVIDADES = [
+  { v: "2026.12.16-4", data: "16/12/2026", itens: ["🔄 Universo em 360°: arraste para girar o sistema inteiro e inclinar a vista; toque num planeta e arraste para girar o próprio planeta e ver os polos — o giro desliza e para devagar", "🖐️ Mover o mapa: botão direito ou Shift + arrastar (no celular, dois dedos)"] },
   { v: "2026.12.16-3", data: "16/12/2026", itens: ["☀️ Universo: o sol agora aparece limpo, sem o símbolo da BASE no meio"] },
   { v: "2026.12.16-2", data: "16/12/2026", itens: ["🪐 Universo agora tem lugar próprio no menu e uma permissão só para ele: o administrador escolhe quem pode ver (Admin → usuário → Ver o Universo de clientes)"] },
   { v: "2026.12.16-1", data: "16/12/2026", itens: ["🪐 Universo Protemaxi: em Clientes, botão Universo mostra a carteira como um sistema planetário — o sol é a Protemaxi e cada cliente é um planeta realista, com estilo próprio", "🥇 Clientes ouro nas órbitas perto do sol; 🥈 prata nos cinturões de fora; as outras contas do mesmo grupo viram luas", "🔍 Zoom pela roda, botões ou dois dedos, busca de cliente, tela cheia e cartão com responsável, contas e botão Abrir cliente"] },
