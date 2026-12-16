@@ -289,6 +289,40 @@ header{flex-wrap:wrap;row-gap:6px}.onBar{display:flex;align-items:center;gap:6px
 .nota{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:10px;padding:8px 10px}.nota.fixa{border-left-color:var(--ac)}
 .nota .sp{flex:1}
 @media (max-width:560px){#chatPan{width:calc(100vw - 16px);height:calc(100vh - 90px)}}
+
+/* ---------- Universo (sistema planetário dos clientes) ---------- */
+.uniTop{justify-content:flex-start}
+.uni-host{position:relative}
+.uni{position:relative;height:calc(100vh - 230px);min-height:440px;border-radius:var(--r);overflow:hidden;background:#050607;border:1px solid var(--line);touch-action:none;user-select:none}
+.uni.uni-full{position:fixed;inset:0;z-index:900;height:auto;min-height:0;border-radius:0;border:0}
+body.uni-lock{overflow:hidden}
+.uni-cv{display:block;width:100%;height:100%;cursor:grab}
+.uni-zoom{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.uni-b{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(14,16,20,.82);color:#e8e8ea;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(6px)}
+.uni-b:hover{background:rgba(30,33,40,.92)}
+.uni-zl{position:absolute;bottom:10px;right:14px;color:rgba(220,225,235,.55);font-size:11.5px;z-index:2;pointer-events:none}
+.uni-search{position:absolute;top:12px;left:12px;width:min(260px,calc(100% - 80px));z-index:3}
+.uni-search .in{background:rgba(14,16,20,.85);border-color:rgba(255,255,255,.14);backdrop-filter:blur(6px);width:100%}
+.uni-res{margin-top:4px;background:rgba(14,16,20,.95);border-radius:10px;overflow:hidden}
+.uni-res:empty{display:none}
+.uni-res button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.06);color:#e8e8ea;padding:8px 10px;cursor:pointer;font:inherit;font-size:13px}
+.uni-res button:hover{background:rgba(255,255,255,.06)}
+.uni-card{position:absolute;left:12px;bottom:12px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 80px);overflow:auto;background:rgba(14,16,20,.88);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;color:#e8e8ea;font-size:13px;z-index:2;backdrop-filter:blur(8px)}
+.uni-logo img{max-width:150px;max-height:52px;display:block;margin-bottom:8px}
+.uni-stats{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0}
+.uni-stats small{display:block;color:#9aa0aa;font-size:11px}.uni-stats b{font-size:16px}
+.uni-hint{color:#aeb4be;margin:6px 0;line-height:1.45}
+.uni-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.uni-h>div{flex:1;min-width:0}.uni-h b{display:block;font-size:14.5px}.uni-h small{color:#9aa0aa}
+.uni-x{background:none;border:0;color:#aeb4be;font-size:16px;cursor:pointer;padding:4px}
+.uni-dot{width:14px;height:14px;border-radius:50%;border:2px dashed #f5c542}
+.uni-add{width:100%;justify-content:center;margin-top:8px}
+.uni-contas{display:flex;flex-direction:column;gap:2px;margin:6px 0}
+.uni-contas button{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:0;border-radius:8px;color:#e8e8ea;padding:6px 8px;cursor:pointer;text-align:left;font:inherit;font-size:12.5px}
+.uni-contas button small{color:#9aa0aa;margin-left:auto}
+.uni-tt{position:absolute;left:0;top:0;opacity:0;pointer-events:none;background:rgba(0,0,0,.8);color:#fff;font-size:12px;padding:4px 8px;border-radius:7px;z-index:3;transition:opacity .12s;white-space:nowrap}
+.uni-tip{font-size:12px;margin-top:8px}
+@media (max-width:700px){.uni{height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:360px}.uni-tip{display:none}.uniTop .muted{font-size:12.5px}.uni-card{font-size:12.5px;padding:10px 12px;max-height:44%}.uni-contas{max-height:96px;overflow:auto}.uni-stats b{font-size:14px}}
 </style>
 </head>
 <body>
@@ -708,6 +742,7 @@ const ROTAS = [
   ["rota", "Rota", false],
   ["os", "Ordens de serviço", false, true],
   ["clientes", "Clientes", false],
+  ["universo", "Universo", false, true],
   ["importar", "Importar Inside / Segware", false],
   ["arquivos", "Arquivos", false],
   ["coordenador", "Coordenador", false],
@@ -733,7 +768,7 @@ addEventListener("hashchange", route);
 
 function renderNav() {
   $("#nav").innerHTML = ROTAS.filter(([r, , , oculto]) => !oculto && (S.me ? permitido(r) : r === "dashboard")).map(([r, l]) =>
-    `<a href="#${r}" class="${S.route === r ? "on" : ""}">${ico(r)}<span>${l.replace(" Inside / Segware", "")}</span></a>`).join("")
+    `<a href="#${r}" class="${S.route === r || (r === "clientes" && S.route === "universo") ? "on" : ""}">${ico(r)}<span>${l.replace(" Inside / Segware", "")}</span></a>`).join("")
     + (S.me ? (isAdmin() ? `<a href="${LINK_PROJETOS}" target="_blank" rel="noopener">${ico("projetos")}<span>Projetos</span><span class="lock">↗</span></a>` : "") : `<a href="#" id="navLogin">${ico("admin")}<span>Entrar</span></a>`);
   $("#navLogin") && ($("#navLogin").onclick = e => { e.preventDefault(); abrirLogin(); });
   $("#brand").innerHTML = `<a href="#" class="brandLk" title="Página principal"><img src="logo-96.png" alt=""><span>BASE<small>${esc(cfg().empresa)} Eletrônica</small></span></a>`;
@@ -769,6 +804,7 @@ function softRender(force) {
     const a = document.activeElement;
     if (!force && a && $("#main").contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
     if (S.route === "importar" && !force) return;
+    if (S.route === "universo" && typeof UNI !== "undefined" && UNI.wrap && UNI.wrap.isConnected) { renderNav(); renderHeader(); uniData(); return; } /* universo: só atualiza os planetas, sem remontar a tela */
     const y = scrollY; renderAll(); scrollTo(0, y);
   }, 120);
 }
@@ -1238,13 +1274,14 @@ VIEWS.clientes = el => {
     .sort((a, b) => ({ ouro: 0, prata: 1, bronze: 2 }[a.categoria] ?? 3) - ({ ouro: 0, prata: 1, bronze: 2 }[b.categoria] ?? 3) || a.nome.localeCompare(b.nome));
   const ed = pode("clientes");
   el.innerHTML = `<div class="tabs">${[["todos", "Todos", cl.length], ["ouro", "🥇 Ouro"], ["prata", "🥈 Prata"]].map(([v, l, n]) => `<button class="tab ${FC.tier === v ? "on" : ""}" data-t="${v}">${l}<span class="c">${n ?? cl.filter(c => (c.categoria || "") === v).length}</span></button>`).join("")}</div>
-  <div class="tools"><input class="in" id="cB" placeholder="Buscar cliente…" value="${esc(FC.busca)}" style="flex:1">${ed ? `<button class="btn" id="cImp">Colar lista de clientes</button><button class="btn pri" id="cNovo">+ Novo cliente</button>` : ""}</div>
+  <div class="tools"><input class="in" id="cB" placeholder="Buscar cliente…" value="${esc(FC.busca)}" style="flex:1"><button class="btn" id="cUni">🪐 Universo</button>${ed ? `<button class="btn" id="cImp">Colar lista de clientes</button><button class="btn pri" id="cNovo">+ Novo cliente</button>` : ""}</div>
   ${arr.length ? `<div class="grid">${arr.map(c => { const p = os.filter(o => norm(o.cliente) === norm(c.nome)); const at = p.filter(o => atraso(o) > 0).length; return `<div class="item click" data-c="${esc(c.id)}"><div class="t"><span class="medal ${c.categoria}" style="${c.categoria ? "" : "background:var(--line)"}"></span>${esc(c.nome)}${c.popup && c.popup.modo === "personalizado" ? ' <span title="Popup personalizado">🔔</span>' : c.popup && c.popup.modo === "desligado" ? ' <span title="Popup desligado">🔕</span>' : ""}</div><div class="k">${pillTier(c.categoria)} ${c.codigo ? "· conta " + esc(c.codigo) : ""}${c.grupo ? " · " + esc(c.grupo) : ""}</div>${c.responsavel || c.cidade ? `<div class="k">${c.responsavel ? "Resp.: <b>" + esc(c.responsavel) + "</b>" : ""}${c.responsavel && c.cidade ? " · " : ""}${esc(c.cidade || "")}${c.bairro ? " / " + esc(c.bairro) : ""}</div>` : ""}<div class="k">${p.length} OS pendente(s)${at ? ` · <b style="color:#fca5a5">${at} atrasada(s)</b>` : ""}</div>${c.telefone ? `<div class="k">${esc(c.telefone)}</div>` : ""}${ed ? `<div style="margin-top:8px"><button type="button" class="btn sm" data-ppc="${esc(c.id)}" title="Dias, datas e horários do aviso deste cliente">🔔 Popup${c.popup && c.popup.modo === "personalizado" ? " · " + c.popup.horarios.length + "x/dia" : c.popup && c.popup.modo === "desligado" ? " · desligado" : ""}</button></div>` : ""}</div>`; }).join("")}</div>` : '<div class="empty">Nenhum cliente. Use “Colar lista de clientes” para importar todos de uma vez.</div>'}`;
   $$("[data-t]", el).forEach(b => b.onclick = () => { FC.tier = b.dataset.t; renderAll(); });
   $("#cB").oninput = e => { FC.busca = e.target.value; clearTimeout(VIEWS._t); VIEWS._t = setTimeout(() => { renderAll(); const i = $("#cB"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
   $$("[data-c]", el).forEach(d => d.onclick = e => { if (e.target.closest("[data-ppc]")) return; abrirCliente(d.dataset.c); });
   $$("[data-ppc]", el).forEach(b => b.onclick = e => { e.stopPropagation(); abrirPopupCliente(b.dataset.ppc); });
   $("#cNovo") && ($("#cNovo").onclick = () => abrirCliente(null));
+  $("#cUni") && ($("#cUni").onclick = () => go("universo"));
   $("#cImp") && ($("#cImp").onclick = () => { IMP.destino = "cliente"; go("importar"); });
 };
 function abrirCliente(id) {
@@ -2624,12 +2661,485 @@ function checarLembretes() {
 }
 
 
+/* =====================================================================
+   UNIVERSO PROTEMAXI (dentro de Clientes)
+   A carteira como um sistema planetário 2D: o sol é a Protemaxi e cada
+   cliente (ou grupo de contas) é um planeta. Clientes ouro ficam nas
+   órbitas de dentro, cada um na sua; os prata giram nos cinturões de fora.
+   As contas do mesmo grupo viram luas. Zoom pela roda, pelos botões ou
+   por pinça; arrastar navega; tocar num planeta voa até ele.
+   Tudo desenhado no próprio aparelho (canvas 2D, sem biblioteca externa).
+   ===================================================================== */
+const UNI_K = 0.48, UNI_KS = Math.sqrt(1 - UNI_K * UNI_K);
+const UNI_SUN = 96, UNI_ORB0 = 200, UNI_ORBD = 46, UNI_BELT = 120, UNI_TW = 512, UNI_TH = 256, UNI_VAGAS = 4;
+const UNI = { wrap: null, cv: null, ctx: null, W: 0, H: 0, dpr: 1, raf: 0, cam: { x: 0, y: 0, z: .4 }, tg: { x: 0, y: 0, z: .4 }, fitZ: .4,
+  bodies: [], orbits: [], Rmax: 600, focus: null, hover: null, tex: {}, sunTex: null, bg: null, ptr: new Map(), pinch: null, drag: null, frame: 0,
+  sig: '', font: 'sans-serif', sunSpr: null, sunKey: '', logo: null };
+
+/* ---------- ruído (determinístico por semente) ---------- */
+function uniRng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function uniHash(s) { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function uniNoise(seed) {
+  const r = uniRng(seed), p = new Uint8Array(512), g = new Float32Array(256), a = [...Array(256).keys()];
+  for (let i = 255; i > 0; i--) { const j = r() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+  for (let i = 0; i < 512; i++) p[i] = a[i & 255];
+  for (let i = 0; i < 256; i++) g[i] = r();
+  const h = (i, j, k) => g[p[p[p[i & 255] + (j & 255)] + (k & 255)]];
+  return (x, y, z) => {
+    const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), xf = x - X, yf = y - Y, zf = z - Z;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf), L = (a, b, t) => a + (b - a) * t;
+    return L(L(L(h(X, Y, Z), h(X + 1, Y, Z), u), L(h(X, Y + 1, Z), h(X + 1, Y + 1, Z), u), v), L(L(h(X, Y, Z + 1), h(X + 1, Y, Z + 1), u), L(h(X, Y + 1, Z + 1), h(X + 1, Y + 1, Z + 1), u), v), w);
+  };
+}
+const uniFbm = (n, x, y, z, o = 5) => { let s = 0, a = .5, f = 1, t = 0; for (let i = 0; i < o; i++) { s += a * n(x * f, y * f, z * f); t += a; a *= .5; f *= 2.03; } return s / t; };
+const uniMix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const uniRamp = (st, t) => { t = Math.max(0, Math.min(1, t)) * (st.length - 1); const i = Math.min(st.length - 2, t | 0); return uniMix(st[i], st[i + 1], t - i); };
+const uniSm = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/* ---------- estilos de planeta ---------- */
+const UNI_STY = {
+  terra: { n: 'Planeta oceânico', atm: [110, 165, 255], as: .9, sz: 1, ec: [255, 196, 120], spec: 1 },
+  marte: { n: 'Planeta rochoso', atm: [230, 150, 110], as: .25, sz: .88 },
+  jupiter: { n: 'Gigante gasoso', atm: [230, 200, 160], as: .35, sz: 1.3, ring: .25 },
+  saturno: { n: 'Gigante com anéis', atm: [240, 220, 170], as: .3, sz: 1.2, ring: 1 },
+  netuno: { n: 'Gigante de gelo', atm: [90, 140, 255], as: .8, sz: 1.12 },
+  urano: { n: 'Gigante azul-claro', atm: [160, 230, 240], as: .7, sz: 1.08, ring: .7 },
+  lava: { n: 'Mundo vulcânico', atm: [255, 120, 60], as: .35, sz: .9, ec: [255, 110, 30] },
+  gelo: { n: 'Lua de gelo', atm: [200, 225, 255], as: .3, sz: .86 },
+  deserto: { n: 'Planeta deserto', atm: [240, 190, 130], as: .45, sz: .95 },
+  toxico: { n: 'Planeta de névoa verde', atm: [170, 230, 110], as: .75, sz: 1.02 },
+  mercurio: { n: 'Planeta de crateras', atm: [180, 180, 180], as: .05, sz: .8 },
+  violeta: { n: 'Gigante violeta', atm: [190, 140, 255], as: .65, sz: 1.18, ring: .4 },
+  oceano: { n: 'Mundo-oceano', atm: [110, 220, 235], as: .95, sz: 1.05, spec: 1 },
+  tempestade: { n: 'Gigante tempestuoso', atm: [255, 150, 110], as: .45, sz: 1.28 },
+  aurora: { n: 'Planeta de auroras', atm: [120, 255, 190], as: .9, sz: 1, ec: [90, 255, 170], spec: 1 },
+  floresta: { n: 'Planeta floresta', atm: [150, 220, 170], as: .85, sz: .98 },
+  cristal: { n: 'Planeta de cristal', atm: [150, 230, 255], as: .55, sz: .92, spec: 1, ec: [120, 220, 255] },
+  safira: { n: 'Gigante safira com anéis', atm: [120, 170, 255], as: .7, sz: 1.15, ring: 1 },
+  rosa: { n: 'Gigante rosado com anéis', atm: [255, 170, 210], as: .6, sz: 1.2, ring: 1 },
+  esmeralda: { n: 'Gigante esmeralda com anéis', atm: [120, 230, 170], as: .6, sz: 1.22, ring: 1 }
+};
+/* ouro: os mais vistosos primeiro (todos diferentes); prata: alterna entre os 20 */
+const UNI_OURO = ['saturno', 'tempestade', 'aurora', 'oceano', 'safira', 'jupiter', 'cristal', 'rosa', 'terra', 'esmeralda', 'netuno', 'lava', 'violeta', 'floresta', 'urano', 'deserto', 'toxico', 'marte', 'gelo', 'mercurio'];
+const UNI_PRATA = ['terra', 'marte', 'netuno', 'deserto', 'floresta', 'gelo', 'lava', 'urano', 'mercurio', 'toxico', 'jupiter', 'oceano', 'cristal', 'violeta', 'aurora', 'tempestade', 'saturno', 'safira', 'rosa', 'esmeralda'];
+
+function uniCraters(r, n, big) { return [...Array(n)].map(() => { const z = r() * 2 - 1, t = r() * 6.283, q = Math.sqrt(1 - z * z); return [q * Math.cos(t), z, q * Math.sin(t), (big ? .05 : .025) + r() * (big ? .14 : .07)]; }); }
+function uniCrater(cr, x, y, z) { let k = 1; for (const c of cr) { const d = Math.acos(Math.max(-1, Math.min(1, c[0] * x + c[1] * y + c[2] * z))) / c[3]; if (d < 1.25) k *= d < .85 ? .78 + .12 * d : 1 + .35 * Math.sin((d - .85) / .4 * Math.PI); } return k; }
+function uniStyleCtx(k, seed) { const r = uniRng(seed * 11 + 3); const tint = [.9 + r() * .2, .9 + r() * .2, .9 + r() * .2], off = r() * 50;
+  const cr = k === 'mercurio' ? uniCraters(r, 90, 1) : k === 'marte' ? uniCraters(r, 40, 0) : k === 'gelo' ? uniCraters(r, 12, 0) : null;
+  return { n: uniNoise(seed), n2: uniNoise(seed * 3 + 7), tint, off, cr, spot: [r() * 6.283, (r() - .5) * .7], e: 0, cl: 0 }; }
+function uniTexel(k, P, x, y, z, lat, lon) {
+  const n = P.n, n2 = P.n2, off = P.off, cr = P.cr, spot = P.spot; let c = [128, 128, 128], e = 0; P.cl = 0;
+  if (k === 'terra') {
+    const wx = uniFbm(n2, x * 1.6 + off, y * 1.6, z * 1.6, 4) * .9, el = uniFbm(n, x * 1.15 + wx + off, y * 1.15 + wx, z * 1.15, 7);
+    const cw = uniSm(.505, .535, el), land = el > .52, ice = Math.abs(lat) > 1.18 + (uniFbm(n2, x * 5, y * 5, z * 5, 3) - .5) * .5;
+    if (land) { const t = (el - .52) / .3, dry = uniFbm(n2, x * 3 + 9, y * 3, z * 3, 4); c = uniRamp([[60, 112, 52], [92, 128, 62], [128, 112, 72], [150, 138, 120], [205, 200, 195]], t); if (dry > .55 && Math.abs(lat) < .6) c = uniMix(c, [196, 160, 102], uniSm(.55, .7, dry)); if (uniFbm(n, x * 14, y * 14, z * 14, 3) > .62 && t < .6) e = 170; }
+    const sea = uniMix([10, 34, 86], [30, 88, 150], uniSm(.3, .52, el)); c = land ? uniMix(sea, c, cw) : sea;
+    if (ice) c = [232, 240, 248];
+    const cd = uniFbm(n2, x * 3.2 + off, y * 6, z * 3.2, 5); P.cl = cd > .5 ? Math.min(1, (cd - .5) * 3.2) : 0;
+  } else if (k === 'marte' || k === 'mercurio' || k === 'deserto') {
+    const t = uniFbm(n, x * 2.4 + off, y * 2.4, z * 2.4, 6);
+    if (k === 'marte') { c = uniRamp([[96, 42, 26], [158, 72, 40], [196, 112, 70], [214, 150, 108]], t); if (Math.abs(lat) > 1.3) c = uniMix(c, [235, 230, 225], uniSm(1.3, 1.42, Math.abs(lat))); }
+    else if (k === 'mercurio') c = uniRamp([[70, 68, 66], [120, 116, 110], [158, 152, 144], [190, 184, 176]], t);
+    else { const dune = Math.sin((x * 30 + y * 12 + uniFbm(n2, x * 3, y * 3, z * 3, 3) * 14)) * .5 + .5; c = uniRamp([[150, 102, 58], [204, 156, 96], [226, 190, 130], [236, 214, 170]], t * .8 + dune * .2); }
+    if (cr) { const m = uniCrater(cr, x, y, z); c = c.map(v => v * m); }
+  } else if (k === 'jupiter' || k === 'saturno' || k === 'violeta') {
+    const tw = uniFbm(n, x * 3 + off, y * 3, z * 3, 5), b = Math.sin(lat * (k === 'saturno' ? 14 : 18) + tw * (k === 'saturno' ? 1.2 : 3.4)) * .5 + .5, fine = uniFbm(n2, x * 2, y * 26, z * 2, 3);
+    const pal = k === 'jupiter' ? [[150, 98, 64], [196, 150, 108], [232, 214, 186], [206, 170, 130], [170, 116, 80]] : k === 'saturno' ? [[176, 146, 96], [212, 186, 136], [232, 214, 170], [218, 196, 150]] : [[70, 40, 120], [128, 84, 178], [196, 160, 230], [150, 110, 210]];
+    c = uniRamp(pal, b * .8 + fine * .2);
+    if (k !== 'saturno') { const dl = Math.atan2(Math.sin(lon - spot[0]), Math.cos(lon - spot[0])), d = Math.hypot(dl / .32, (lat - spot[1]) / .14); if (d < 1) c = uniMix(c, k === 'jupiter' ? [178, 82, 52] : [236, 210, 255], (1 - d) * .85); }
+  } else if (k === 'netuno' || k === 'urano') {
+    const t = uniFbm(n, x * 2 + off, y * 8, z * 2, 4);
+    c = k === 'netuno' ? uniRamp([[22, 48, 140], [38, 82, 190], [70, 120, 220]], t) : uniRamp([[120, 190, 206], [150, 214, 224], [176, 228, 236]], t);
+    if (k === 'netuno') { const s = uniFbm(n2, x * 4, y * 18, z * 4, 3); if (s > .64) c = uniMix(c, [235, 242, 255], (s - .64) * 4); const dl = Math.atan2(Math.sin(lon - spot[0]), Math.cos(lon - spot[0])), d = Math.hypot(dl / .26, (lat - spot[1] * .6) / .12); if (d < 1) c = uniMix(c, [12, 26, 80], (1 - d) * .8); }
+  } else if (k === 'lava') {
+    const t = uniFbm(n, x * 2.6 + off, y * 2.6, z * 2.6, 6), rd = 1 - Math.abs(uniFbm(n2, x * 3.4, y * 3.4, z * 3.4, 5) * 2 - 1), cr2 = Math.pow(rd, 9);
+    c = uniMix([34, 26, 24], [72, 52, 42], t); e = Math.min(255, cr2 * 520 + (t > .64 ? (t - .64) * 600 : 0)); c = uniMix(c, [255, 120, 30], Math.min(1, cr2 * 1.6));
+  } else if (k === 'gelo') {
+    const t = uniFbm(n, x * 2.2 + off, y * 2.2, z * 2.2, 5), rd = 1 - Math.abs(uniFbm(n2, x * 2.8, y * 2.8, z * 2.8, 4) * 2 - 1);
+    c = uniMix([196, 214, 230], [238, 244, 250], t); c = uniMix(c, [150, 92, 70], Math.pow(rd, 14) * .9);
+    const m = uniCrater(cr, x, y, z); c = c.map(v => v * (.5 + .5 * m));
+  } else if (k === 'oceano') {
+    const d = uniFbm(n, x * 1.6 + off, y * 1.6, z * 1.6, 6), isl = d > .66;
+    c = isl ? uniRamp([[214, 200, 150], [96, 150, 80], [70, 110, 60]], (d - .66) * 5) : uniMix([8, 70, 110], [40, 170, 190], uniSm(.25, .66, d));
+    const sw = uniFbm(n2, x * 2.6 + Math.sin(lat * 6) * .6, y * 4, z * 2.6, 5); P.cl = sw > .52 ? Math.min(.95, (sw - .52) * 3.4) : 0;
+  } else if (k === 'tempestade') {
+    const tw = uniFbm(n, x * 4 + off, y * 4, z * 4, 6), b = Math.sin(lat * 26 + tw * 7) * .5 + .5;
+    c = uniRamp([[90, 24, 18], [170, 58, 30], [230, 120, 60], [246, 196, 140], [190, 80, 40]], b * .75 + uniFbm(n2, x * 6, y * 6, z * 6, 3) * .25);
+    for (const sp of [[spot[0], spot[1], .38, .16], [spot[0] + 2.3, -spot[1] * .7, .22, .1]]) { const dl = Math.atan2(Math.sin(lon - sp[0]), Math.cos(lon - sp[0])), dd = Math.hypot(dl / sp[2], (lat - sp[1]) / sp[3]); if (dd < 1) c = uniMix(c, [255, 236, 210], (1 - dd) * (.6 + .4 * Math.sin(dd * 12))); }
+  } else if (k === 'aurora') {
+    const el = uniFbm(n, x * 1.3 + off, y * 1.3, z * 1.3, 6);
+    c = el > .55 ? uniRamp([[120, 120, 110], [200, 205, 210], [240, 244, 248]], (el - .55) * 4) : uniMix([10, 30, 70], [30, 70, 130], el);
+    if (Math.abs(lat) > 1.05) c = uniMix(c, [236, 242, 250], uniSm(1.05, 1.2, Math.abs(lat)));
+    const ring = Math.exp(-Math.pow((Math.abs(lat) - 1.08) / .09, 2)) * (.4 + .6 * uniFbm(n2, x * 8, y * 8, z * 8, 3)); e = Math.min(255, ring * 380);
+    const cd = uniFbm(n2, x * 3 + off, y * 6, z * 3, 5); P.cl = cd > .55 ? Math.min(1, (cd - .55) * 3) : 0;
+  } else if (k === 'floresta') {
+    const el = uniFbm(n, x * 1.4 + off, y * 1.4, z * 1.4, 7), lake = el < .4;
+    c = lake ? uniMix([14, 50, 70], [30, 90, 110], el / .4) : uniRamp([[24, 70, 30], [40, 104, 40], [70, 130, 52], [120, 140, 80]], (el - .4) * 2.4);
+    const cd = uniFbm(n2, x * 3.4 + off, y * 5, z * 3.4, 5); P.cl = cd > .5 ? Math.min(1, (cd - .5) * 3) : 0;
+  } else if (k === 'cristal') {
+    const q = Math.floor(uniFbm(n, x * 2.2 + off, y * 2.2, z * 2.2, 4) * 9) / 9, f = Math.floor(uniFbm(n2, x * 5, y * 5, z * 5, 2) * 6) / 6;
+    c = uniRamp([[30, 40, 80], [60, 110, 170], [120, 200, 230], [210, 240, 255]], q * .7 + f * .3); const rd = 1 - Math.abs(uniFbm(n2, x * 3, y * 3, z * 3, 4) * 2 - 1); e = Math.pow(rd, 12) * 255;
+  } else if (k === 'safira' || k === 'rosa' || k === 'esmeralda') {
+    const tw = uniFbm(n, x * 3 + off, y * 3, z * 3, 5), b = Math.sin(lat * 16 + tw * 2.2) * .5 + .5;
+    c = uniRamp(k === 'esmeralda' ? [[10, 60, 40], [30, 120, 80], [130, 210, 160], [60, 160, 110]] : k === 'safira' ? [[18, 40, 120], [40, 90, 200], [120, 170, 240], [60, 120, 220]] : [[120, 40, 80], [200, 90, 140], [246, 180, 210], [220, 120, 170]], b * .8 + uniFbm(n2, x * 2, y * 22, z * 2, 3) * .2);
+  } else if (k === 'toxico') {
+    const tw = uniFbm(n, x * 2.4 + off, y * 2.4, z * 2.4, 5), b = Math.sin(lat * 9 + tw * 5) * .5 + .5;
+    c = uniRamp([[40, 70, 40], [96, 140, 52], [170, 196, 84], [214, 222, 140]], b * .7 + uniFbm(n2, x * 5, y * 5, z * 5, 3) * .3);
+  }
+  P.e = e; c[0] *= P.tint[0]; c[1] *= P.tint[1]; c[2] *= P.tint[2]; return c;
+}
+function uniTexture(k, seed) {
+  const w = UNI_TW, h = UNI_TH, out = new Uint8ClampedArray(w * h * 4), P = uniStyleCtx(k, seed);
+  for (let j = 0; j < h; j++) {
+    const lat = (.5 - (j + .5) / h) * Math.PI, cl = Math.cos(lat), y = Math.sin(lat);
+    for (let i = 0; i < w; i++) {
+      const lon = (i + .5) / w * 6.2832, x = cl * Math.cos(lon), z = cl * Math.sin(lon);
+      let c = uniTexel(k, P, x, y, z, lat, lon); if (P.cl) c = uniMix(c, [248, 250, 252], P.cl);
+      const o = (j * w + i) * 4; out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2]; out[o + 3] = P.e;
+    }
+  }
+  return out;
+}
+/* superfície do sol: estrela dourada (cor da Protemaxi) */
+function uniSunTexture() {
+  const w = UNI_TW, h = UNI_TH, out = new Uint8ClampedArray(w * h * 4), n = uniNoise(77), n2 = uniNoise(91);
+  for (let j = 0; j < h; j++) { const lat = (.5 - (j + .5) / h) * Math.PI, cl = Math.cos(lat), y = Math.sin(lat);
+    for (let i = 0; i < w; i++) { const lon = (i + .5) / w * 6.2832, x = cl * Math.cos(lon), z = cl * Math.sin(lon);
+      const g = uniFbm(n, x * 46, y * 46, z * 46, 3) * .6 + uniFbm(n2, x * 9, y * 9, z * 9, 3) * .4, s = uniFbm(n2, x * 3, y * 3, z * 3, 4), o = (j * w + i) * 4;
+      const v = .9 + (g - .5) * .6 - (s > .66 ? (s - .66) * 2.4 : 0);
+      out[o] = 255 * Math.min(1, v * 1.02); out[o + 1] = 196 * v; out[o + 2] = 92 * v; out[o + 3] = 255; } }
+  return out;
+}
+
+/* ---------- desenho de uma esfera iluminada ---------- */
+function uniGeo(D, tilt) {
+  const R = D / 2, ca = Math.cos(tilt), sa = Math.sin(tilt), n = D * D, g = { D, v: new Int16Array(n).fill(-1), lon: new Float32Array(n), nx: new Float32Array(n), ny: new Float32Array(n), nz: new Float32Array(n), fy: new Float32Array(n), a: new Uint8Array(n) };
+  for (let py = 0; py < D; py++) for (let px = 0; px < D; px++) {
+    const i = py * D + px, x = (px + .5 - R) / R, y = (py + .5 - R) / R, r2 = x * x + y * y; if (r2 > 1 + 2.5 / R) continue;
+    const q = Math.min(1, r2), nz = Math.sqrt(1 - q), rx = x * ca + y * sa, ry = -x * sa + y * ca;
+    const vf = Math.min(UNI_TH - 1.001, Math.max(0, (.5 + Math.asin(Math.max(-1, Math.min(1, ry))) / Math.PI) * UNI_TH - .5)); g.v[i] = vf | 0; g.fy[i] = vf - (vf | 0);
+    g.lon[i] = Math.atan2(rx, nz) / 6.2832; g.nx[i] = x; g.ny[i] = y; g.nz[i] = nz; g.a[i] = r2 <= 1 - 2 / R ? 255 : Math.max(0, Math.min(255, (1 - (Math.sqrt(r2) - 1 + 1 / R) * R / 2.5) * 255));
+  }
+  return g;
+}
+function uniPaint(cv, g, tex, rot, L, st, opt = {}) {
+  const D = g.D, ctx = cv.getContext('2d'), im = ctx.createImageData(D, D), d = im.data, atm = st ? st.atm : [255, 210, 140], as = st ? st.as : 0, ec = (st && st.ec) || [255, 160, 60];
+  const hx = L[0], hy = L[1], hz = L[2] + 1, hl = Math.hypot(hx, hy, hz) || 1, sun = !!opt.sun, dim = opt.vaga ? .82 : 1, spec = !!(st && st.spec), smooth = D >= 150;
+  for (let i = 0, n = D * D; i < n; i++) {
+    const v = g.v[i]; if (v < 0) continue;
+    let u = g.lon[i] + rot; u -= Math.floor(u); const uf = u * UNI_TW, u0 = uf | 0, t = (v * UNI_TW + u0 % UNI_TW) * 4, nx = g.nx[i], ny = g.ny[i], nz = g.nz[i], o = i * 4;
+    let r = tex[t], gg = tex[t + 1], b = tex[t + 2];
+    if (smooth) { const fx = uf - u0, t2 = (v * UNI_TW + (u0 + 1) % UNI_TW) * 4, vy = Math.min(UNI_TH - 1, v + 1), t3 = (vy * UNI_TW + u0 % UNI_TW) * 4, fy = g.fy[i];
+      r = (r * (1 - fx) + tex[t2] * fx) * (1 - fy) + tex[t3] * fy; gg = (gg * (1 - fx) + tex[t2 + 1] * fx) * (1 - fy) + tex[t3 + 1] * fy; b = (b * (1 - fx) + tex[t2 + 2] * fx) * (1 - fy) + tex[t3 + 2] * fy; }
+    if (sun) { const ld = .55 + .45 * Math.pow(nz, .55); r *= ld; gg *= ld; b *= ld; }
+    else {
+      const dot = nx * L[0] + ny * L[1] + nz * L[2], lit = Math.pow(Math.max(0, Math.min(1, (dot + .08) / 1.08)), 1.15), sh = .035 + lit * 1.12 * (.8 + .2 * nz);
+      const em = tex[t + 3] / 255 * (1 - Math.min(1, lit * 1.6));
+      r = r * sh + ec[0] * em; gg = gg * sh + ec[1] * em; b = b * sh + ec[2] * em;
+      if (spec && b > r + 25) { const sp = Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hl), 60) * 170 * lit; r += sp; gg += sp; b += sp; }
+      const rim = Math.pow(1 - nz, 2.6) * as * Math.max(0, Math.min(1, dot + .35)); r += atm[0] * rim; gg += atm[1] * rim; b += atm[2] * rim;
+      if (opt.vaga) { const m = (r + gg + b) / 3; r = (r * .72 + m * .28) * dim; gg = (gg * .72 + m * .28) * dim; b = (b * .72 + m * .28) * dim; }
+    }
+    d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = g.a[i];
+  }
+  ctx.putImageData(im, 0, 0);
+}
+
+/* ---------- fundo: estrelas e nebulosa neutras ---------- */
+function uniBackground() {
+  const S2 = 1024, st = document.createElement('canvas'); st.width = st.height = S2; const c = st.getContext('2d'), r = uniRng(5);
+  for (let i = 0; i < 1400; i++) { const x = r() * S2, y = r() * S2, m = Math.pow(r(), 3), a = .25 + m * .75, hue = r(); c.fillStyle = hue < .15 ? `rgba(255,214,180,${a})` : hue < .3 ? `rgba(190,210,255,${a})` : `rgba(240,240,245,${a})`; c.beginPath(); c.arc(x, y, .35 + m * 1.25, 0, 6.3); c.fill(); }
+  const nb = document.createElement('canvas'), NW = 320, NH = 200; nb.width = NW; nb.height = NH; const nc = nb.getContext('2d'), im = nc.createImageData(NW, NH), n = uniNoise(13), n2 = uniNoise(29);
+  for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) { const a = uniFbm(n, x / 70, y / 70, 1.3, 5), b = uniFbm(n2, x / 50, y / 50, 4.1, 4), o = (y * NW + x) * 4, k = Math.max(0, a - .45) * 2.2;
+    im.data[o] = 70 * k + 40 * b * k; im.data[o + 1] = 44 * k + 30 * b * k; im.data[o + 2] = 70 * k + 30 * (1 - b) * k; im.data[o + 3] = 255 * Math.min(1, k * 1.4); }
+  nc.putImageData(im, 0, 0);
+  return { st, nb };
+}
+
+/* ---------- dados: clientes (agrupados por grupo) viram planetas ---------- */
+function uniGrupos() {
+  const g = {};
+  for (const c of lista('cliente')) { if (!c || !c.nome) continue; const k = c.grupo && String(c.grupo).trim() ? 'g:' + norm(c.grupo) : 'c:' + c.id; (g[k] ||= { key: k, nome: c.grupo && String(c.grupo).trim() ? String(c.grupo).trim() : c.nome, contas: [] }).contas.push(c); }
+  return Object.values(g).map(x => { x.ouro = x.contas.some(c => c.categoria === 'ouro'); x.contas.sort((a, b) => (b.categoria === 'ouro') - (a.categoria === 'ouro') || a.nome.localeCompare(b.nome)); x.id = x.contas[0].id; return x; })
+    .sort((a, b) => b.ouro - a.ouro || b.contas.length - a.contas.length || a.nome.localeCompare(b.nome));
+}
+function uniData() {
+  const gs = uniGrupos(), ouro = gs.filter(x => x.ouro), prata = gs.filter(x => !x.ouro);
+  const orbits = []; let orb = UNI_ORB0;
+  /* ouro: uma órbita para cada */
+  ouro.forEach(() => { orbits.push({ r: orb, ouro: 1 }); orb += UNI_ORBD; });
+  /* prata (+ vagas): cinturões com vários planetas cada, espaçados por igual */
+  const nPr = prata.length + UNI_VAGAS; let put = 0; if (ouro.length) orb += UNI_ORBD * .6;
+  const belts = [];
+  while (put < nPr) { const cap = Math.max(8, Math.floor(6.2832 * orb / UNI_BELT)), take = Math.min(cap, nPr - put); belts.push({ r: orb, n: take, first: put }); orbits.push({ r: orb, ouro: 0 }); put += take; orb += UNI_ORBD * 1.35; }
+  UNI.orbits = orbits; UNI.Rmax = (orbits.length ? orbits[orbits.length - 1].r : UNI_ORB0) + 40;
+  const prevF = UNI.focus, bodies = [];
+  const mk = (g, i, orbR, a0, k, seedKey) => { const st = UNI_STY[k], r = uniRng(uniHash(seedKey));
+    const base = g ? (g.ouro ? 15 : 8.5) + Math.min(g.ouro ? 6 : 4, (g.contas.length - 1) * 1.3) : 8 + r() * 3, old = UNI.bodies.find(b => b.key2 === seedKey);
+    return { key2: seedKey, g, k, st, R: base * st.sz, orb: orbR, a0, w: .045 / Math.pow(orbR / UNI_ORB0, 1.5), spin: (.008 + r() * .02) * (r() < .15 ? -1 : 1), tilt: (r() - .5) * .9,
+      ringTilt: (r() - .5) * .5, ring: st.ring && r() < st.ring + (st.ring >= 1 ? 1 : 0), moons: g ? Math.min(5, g.contas.length - 1) : 0, mo: r() * 6.283, spr: old && old.k === k ? old.spr : null, geo: old && old.k === k ? old.geo : null, key: '', x: 0, y: 0, z: 0, sx: 0, sy: 0, sr: 0 }; };
+  ouro.forEach((g, i) => bodies.push(mk(g, i, orbits[i].r, (uniHash(g.key) % 6283) / 1000, UNI_OURO[i % UNI_OURO.length], g.key)));
+  const all = [...prata, ...Array(UNI_VAGAS).fill(null)];
+  belts.forEach((bt, bi) => { const ph = bi * .7; for (let j = 0; j < bt.n; j++) { const idx = bt.first + j, g = all[idx], k = g ? UNI_PRATA[idx % UNI_PRATA.length] : UNI_PRATA[(idx * 7 + 3) % UNI_PRATA.length];
+    bodies.push(mk(g, idx, bt.r, ph + j / bt.n * 6.2832, k, g ? g.key : 'vaga' + j)); } });
+  UNI.bodies = bodies;
+  if (prevF) UNI.focus = prevF === 'sun' ? 'sun' : bodies.find(b => b.key2 === prevF.key2) || null;
+  const sig = bodies.map(b => b.g ? b.g.key + b.g.contas.length + b.g.nome + b.g.ouro : '-').join('|');
+  if (sig !== UNI.sig) { UNI.sig = sig; uniCard(); if (UNI.W) uniResize(true); }
+}
+
+/* ---------- tela ---------- */
+VIEWS.universo = el => {
+  const gs = uniGrupos(), n = gs.length, no = gs.filter(x => x.ouro).length, nc = lista('cliente').length;
+  el.innerHTML = `<div class="tools uniTop"><button class="btn" id="uniVolta">← Lista de clientes</button><span class="muted">🪐 Universo Protemaxi · <b>${n}</b> planeta${n === 1 ? '' : 's'} (${nc} conta${nc === 1 ? '' : 's'}) · <b style="color:var(--ouro)">${no} ouro</b> · ${n - no} prata</span></div>
+    <div id="uniHost" class="uni-host"></div><p class="muted uni-tip">Arraste para navegar · role ou use dois dedos para aproximar · toque num planeta para voar até ele · ouro nas órbitas de dentro, prata nos cinturões · luas são as outras contas do mesmo grupo · planetas apagados são órbitas livres.</p>`;
+  $('#uniVolta', el).onclick = () => go('clientes');
+  setTimeout(uniMount);
+};
+function uniBuild() {
+  const w = document.createElement('div'); w.className = 'uni';
+  w.innerHTML = `<canvas class="uni-cv" aria-label="Sistema planetário dos clientes da Protemaxi"></canvas>
+    <div class="uni-zoom"><button type="button" class="uni-b" data-uz="in" aria-label="Aproximar">+</button><button type="button" class="uni-b" data-uz="out" aria-label="Afastar">−</button><button type="button" class="uni-b" data-uz="home" aria-label="Visão geral" title="Visão geral">⌂</button><button type="button" class="uni-b" data-uz="full" id="uniFullBtn" aria-label="Tela cheia" title="Tela cheia">${UNI_FS_IC.on}</button></div>
+    <div class="uni-search"><input class="in" id="uniBusca" placeholder="Buscar cliente…" autocomplete="off"><div id="uniRes" class="uni-res"></div></div>
+    <div class="uni-zl" id="uniZl"></div><div class="uni-card" id="uniCard"></div><div class="uni-tt" id="uniTt"></div>`;
+  UNI.wrap = w; UNI.cv = w.querySelector('canvas'); UNI.ctx = UNI.cv.getContext('2d');
+  UNI.font = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  w.addEventListener('click', e => {
+    const b = e.target.closest('[data-uz]'); if (b) { e.stopPropagation(); const z = b.dataset.uz; if (z === 'full') return uniFull(); if (z === 'home') uniHome(); else uniZoomBy(z === 'in' ? 1.6 : 1 / 1.6); return; }
+    const a = e.target.closest('[data-uact]'); if (a) { const act = a.dataset.uact; uniFull(false); if (act === 'abrir') abrirCliente(a.dataset.id); else if (act === 'novo') abrirCliente(null); return; }
+    const s = e.target.closest('[data-ubusca]'); if (s) { const b2 = UNI.bodies.find(x => x.key2 === s.dataset.ubusca); $('#uniRes').innerHTML = ''; $('#uniBusca').value = ''; if (b2) uniSelect(b2); }
+  });
+  w.querySelector('#uniBusca').addEventListener('input', e => { const q = norm(e.target.value), box = $('#uniRes');
+    if (!q) { box.innerHTML = ''; return; }
+    const hs = UNI.bodies.filter(b => b.g && norm([b.g.nome, ...b.g.contas.map(c => [c.nome, c.codigo, c.bairro].join(' '))].join(' ')).includes(q)).slice(0, 8);
+    box.innerHTML = hs.length ? hs.map(b => `<button type="button" data-ubusca="${esc(b.key2)}"><span class="medal ${b.g.ouro ? 'ouro' : 'prata'}"></span>${esc(b.g.nome)}</button>`).join('') : '<div class="muted" style="padding:8px 10px">Nenhum cliente</div>'; });
+  w.querySelector('#uniBusca').addEventListener('keydown', e => { if (e.key === 'Enter') { const f = $('#uniRes [data-ubusca]'); if (f) f.click(); } });
+  document.addEventListener('fullscreenchange', uniFsSync); document.addEventListener('webkitfullscreenchange', uniFsSync);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && uniIsFull()) uniFull(false); });
+  const cv = UNI.cv;
+  cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); uniZoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .0045), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); UNI.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (UNI.ptr.size === 2) { const [a, b] = [...UNI.ptr.values()]; UNI.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: UNI.tg.z }; UNI.drag = null; }
+    else UNI.drag = { x: e.clientX, y: e.clientY, cx: UNI.tg.x, cy: UNI.tg.y, m: 0 }; });
+  cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (UNI.ptr.has(e.pointerId)) UNI.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (UNI.pinch && UNI.ptr.size === 2) { const [a, b] = [...UNI.ptr.values()]; uniSetZ(UNI.pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / (UNI.pinch.d || 1)); return; }
+    const d = UNI.drag; if (d) { const dx = e.clientX - d.x, dy = e.clientY - d.y; d.m = Math.max(d.m, Math.abs(dx) + Math.abs(dy)); if (d.m > 6) { if (UNI.focus) { const f = uniFocusPos(); d.cx = f[0]; d.cy = f[1]; UNI.focus = null; uniCard(); d.x = e.clientX; d.y = e.clientY; return; } UNI.tg.x = d.cx - dx / UNI.cam.z; UNI.tg.y = d.cy - dy / UNI.cam.z; UNI.cam.x = UNI.tg.x; UNI.cam.y = UNI.tg.y; } return; }
+    if (e.pointerType === 'mouse') { const h = uniHit(mx, my); if (h !== UNI.hover) { UNI.hover = h; cv.style.cursor = h ? 'pointer' : 'grab'; } uniTip(h, mx, my); } });
+  const up = e => { const r = cv.getBoundingClientRect(), d = UNI.drag; UNI.ptr.delete(e.pointerId); if (UNI.ptr.size < 2) UNI.pinch = null;
+    if (d && d.m <= 6 && e.type === 'pointerup') uniSelect(uniHit(e.clientX - r.left, e.clientY - r.top)); UNI.drag = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { if (UNI.hover) { UNI.hover = null; uniTip(null); } });
+  cv.addEventListener('dblclick', e => { const r = cv.getBoundingClientRect(); uniZoomBy(2, e.clientX - r.left, e.clientY - r.top); });
+  new ResizeObserver(() => uniResize()).observe(w);
+  UNI.bg = uniBackground();
+  const lg = new Image(); lg.onload = () => { UNI.logo = lg; }; lg.src = 'logo-192.png';
+}
+const UNI_FS_IC = { on: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', off: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' };
+const uniFsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const uniIsFull = () => !!UNI.wrap && UNI.wrap.classList.contains('uni-full');
+function uniFsSync() {
+  if (!UNI.wrap) return;
+  if (UNI.realFs && !uniFsEl()) { UNI.realFs = false; UNI.wrap.classList.remove('uni-full'); }
+  else if (uniFsEl() === UNI.wrap) UNI.realFs = true;
+  const on = uniIsFull(), b = $('#uniFullBtn');
+  if (b) { b.innerHTML = on ? UNI_FS_IC.off : UNI_FS_IC.on; b.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia'); b.title = on ? 'Sair da tela cheia' : 'Tela cheia'; }
+  document.body.classList.toggle('uni-lock', on); setTimeout(() => { uniResize(); if (!UNI.focus) uniHome(); }, 80);
+}
+function uniFull(want) {
+  const w = UNI.wrap; if (!w) return; const on = uniIsFull(); if (want === undefined) want = !on; if (want === on) return;
+  if (!want) { w.classList.remove('uni-full'); UNI.realFs = false; if (uniFsEl()) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => {}); } catch {} } return uniFsSync(); }
+  w.classList.add('uni-full'); uniFsSync();
+  const rq = w.requestFullscreen || w.webkitRequestFullscreen;
+  if (rq) try { const p = rq.call(w, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch {}
+}
+function uniMount() {
+  const host = $('#uniHost'); if (!host) return;
+  if (!UNI.wrap) uniBuild();
+  host.appendChild(UNI.wrap); uniData(); uniResize(); uniCard();
+  if (!UNI.raf) UNI.raf = requestAnimationFrame(uniLoop);
+}
+function uniResize(refit) {
+  if (!UNI.wrap || !UNI.wrap.isConnected) return;
+  const W = UNI.wrap.clientWidth, H = UNI.wrap.clientHeight; if (!W || !H) return;
+  const first = !UNI.W; UNI.dpr = Math.min(2, window.devicePixelRatio || 1); UNI.W = W; UNI.H = H;
+  UNI.cv.width = W * UNI.dpr; UNI.cv.height = H * UNI.dpr;
+  const Ro = UNI.Rmax; UNI.fitZ = Math.min(W / (2 * Ro * 1.04), H / (2 * Ro * UNI_K * 1.15 + 80));
+  if (W < 600) UNI.fitZ *= 1.7;
+  if (first) { UNI.cam.z = UNI.tg.z = UNI.fitZ * .55; uniHome(); }
+  else if (refit === true && !UNI.focus) uniHome();
+}
+const uniMaxZ = () => .5 * Math.min(UNI.W, UNI.H) / 6;
+function uniSetZ(z) { UNI.tg.z = Math.max(UNI.fitZ * .5, Math.min(uniMaxZ(), z)); }
+function uniZoomBy(f, mx, my) {
+  const old = UNI.tg.z; uniSetZ(old * f);
+  if (!UNI.focus && mx != null) { const wx = UNI.tg.x + (mx - UNI.W / 2) / old, wy = UNI.tg.y + (my - UNI.H / 2) / old; UNI.tg.x = wx - (mx - UNI.W / 2) / UNI.tg.z; UNI.tg.y = wy - (my - UNI.H / 2) / UNI.tg.z; }
+}
+function uniHome() { UNI.focus = null; UNI.tg.x = 0; UNI.tg.y = 0; UNI.tg.z = UNI.fitZ; uniCard(); }
+const uniFocusPos = () => UNI.focus === 'sun' ? [0, 0] : UNI.focus ? [UNI.focus.x, UNI.focus.y] : [UNI.tg.x, UNI.tg.y];
+function uniSelect(h) {
+  if (!h) return;
+  UNI.focus = h; const R = h === 'sun' ? UNI_SUN : h.R;
+  uniSetZ(Math.min(UNI.W, UNI.H) * (h === 'sun' ? .26 : .2) / R); uniCard();
+}
+function uniHit(mx, my) {
+  let best = null, bd = 1e9;
+  for (const b of UNI.bodies) { const d = Math.hypot(mx - b.sx, my - b.sy), lim = Math.max(b.sr, 7) + 5; if (d < lim && d - lim < bd) { bd = d - lim; best = b; } }
+  if (best) return best;
+  const [sx, sy] = uniW2S(0, 0); return Math.hypot(mx - sx, my - sy) < UNI_SUN * UNI.cam.z ? 'sun' : null;
+}
+const uniW2S = (x, y) => [(x - UNI.cam.x) * UNI.cam.z + UNI.W / 2, (y - UNI.cam.y) * UNI.cam.z + UNI.H / 2];
+function uniTip(h, mx, my) {
+  const t = $('#uniTt'); if (!t) return;
+  if (!h) { t.style.opacity = 0; return; }
+  t.textContent = h === 'sun' ? 'Protemaxi Eletrônica' : h.g ? h.g.nome + (h.g.ouro ? ' · ouro' : '') : 'Órbita livre';
+  t.style.opacity = 1; t.style.transform = `translate(${Math.min(UNI.W - 180, mx + 14)}px,${my + 14}px)`;
+}
+
+/* ---------- cartão (quanto mais perto, mais detalhe) ---------- */
+function uniCard() {
+  const el = $('#uniCard'); if (!el) return; const f = UNI.focus;
+  const cl = UNI.bodies.filter(b => b.g), free = UNI.bodies.length - cl.length, no = cl.filter(b => b.g.ouro).length, ed = pode('clientes');
+  if (!f || f === 'sun') {
+    el.innerHTML = `<div class="uni-logo"><img src="protemaxi.png" alt="Protemaxi" onerror="this.src='logo-192.png'"></div>
+      <div class="uni-stats"><div><small>Planetas</small><b>${cl.length}</b></div><div><small>Ouro</small><b style="color:var(--ouro)">${no}</b></div><div><small>Prata</small><b>${cl.length - no}</b></div><div><small>Contas</small><b>${lista('cliente').length}</b></div></div>
+      <p class="uni-hint">${f ? 'O sol é a Protemaxi. Cada planeta é um cliente; as luas são as outras contas do mesmo grupo.' : 'Toque num planeta para ver o cliente. Ouro ficam perto do sol; prata nos cinturões de fora.'}</p>`;
+    return;
+  }
+  const b = f;
+  if (!b.g) {
+    el.innerHTML = `<div class="uni-h"><span class="uni-dot"></span><div><b>Órbita livre</b><small>${esc(b.st.n)}</small></div><button type="button" class="uni-x" data-uz="home" aria-label="Fechar">✕</button></div>
+      <p class="uni-hint">Este planeta ainda não tem cliente. Cadastre um cliente novo e ele passa a girar no universo.</p>
+      ${ed ? `<button type="button" class="btn pri uni-add" data-uact="novo">+ Novo cliente</button>` : '<p class="uni-hint">Só quem pode editar clientes cadastra.</p>'}`;
+    return;
+  }
+  const g = b.g, c0 = g.contas[0], os = lista('os').filter(ativa), nomes = new Set(g.contas.map(c => norm(c.nome))), osA = os.filter(o => nomes.has(norm(o.cliente)));
+  const sv = [...new Set(g.contas.map(c => c.servicos).filter(Boolean))].join(' · '), lugar = [c0.bairro, c0.cidade].filter(Boolean).join(' · ');
+  const contas = g.contas.length > 1 ? `<div class="uni-contas">${g.contas.slice(0, 8).map(c => `<button type="button" data-uact="abrir" data-id="${esc(c.id)}"><span class="medal ${c.categoria === 'ouro' ? 'ouro' : 'prata'}"></span>${esc(c.nome)}${c.codigo ? ` <small>${esc(c.codigo)}</small>` : ''}</button>`).join('')}${g.contas.length > 8 ? `<small class="muted">+${g.contas.length - 8} contas</small>` : ''}</div>` : '';
+  el.innerHTML = `<div class="uni-h"><span class="medal ${g.ouro ? 'ouro' : 'prata'}" style="width:18px;height:18px"></span><div><b>${esc(g.nome)}</b><small>${g.ouro ? '🥇 Cliente ouro' : '🥈 Cliente prata'} · ${esc(b.st.n)}</small></div><button type="button" class="uni-x" data-uz="home" aria-label="Fechar">✕</button></div>
+    <div class="uni-stats"><div><small>Contas</small><b>${g.contas.length}</b></div><div><small>Conta Segware</small><b>${esc(c0.codigo || '—')}</b></div>${osA.length ? `<div><small>OS abertas</small><b style="color:var(--warn)">${osA.length}</b></div>` : ''}</div>
+    ${c0.responsavel ? `<p class="uni-hint">👤 Responsável: <b>${esc(c0.responsavel)}</b>${c0.telefone ? ' · ' + esc(c0.telefone) : ''}</p>` : ''}
+    ${lugar ? `<p class="uni-hint">📍 ${esc(lugar)}</p>` : ''}${sv ? `<p class="uni-hint">🛡️ ${esc(sv)}</p>` : ''}
+    ${contas}
+    <button type="button" class="btn pri uni-add" data-uact="abrir" data-id="${esc(c0.id)}">Abrir cliente</button>`;
+}
+
+/* ---------- laço de desenho ---------- */
+function uniSprite(b, D, L, rot) {
+  const tex = UNI.tex[b.k]; if (!tex) return null;
+  if (!b.geo || b.geo.D !== D) b.geo = uniGeo(D, b.tilt);
+  if (!b.spr || b.spr.width !== D) { b.spr = document.createElement('canvas'); b.spr.width = b.spr.height = D; }
+  uniPaint(b.spr, b.geo, tex, rot, L, b.st, { vaga: !b.g }); return b.spr;
+}
+function uniLoop() {
+  if (!UNI.wrap || !UNI.wrap.isConnected) { UNI.raf = 0; return; }
+  UNI.raf = requestAnimationFrame(uniLoop); UNI.frame++;
+  const { ctx, W, H, cam, tg } = UNI; if (!W) return;
+  const T = Date.now() / 1000;
+  for (const b of UNI.bodies) { const a = b.a0 + b.w * T, X = Math.cos(a) * b.orb, Z = Math.sin(a) * b.orb; b.x = X; b.y = Z * UNI_K; b.z = Z; }
+  if (UNI.focus) { const p = uniFocusPos(), cd = W < 700 && $('#uniCard') ? $('#uniCard').offsetHeight * .5 + 8 : 0; tg.x = p[0]; tg.y = p[1] + cd / cam.z; }
+  const e = .12; cam.x += (tg.x - cam.x) * e; cam.y += (tg.y - cam.y) * e; cam.z *= Math.pow(tg.z / cam.z, e);
+  /* texturas: uma por quadro (a do planeta em foco primeiro); cada estilo é gerado uma vez só */
+  if (!UNI.sunTex) UNI.sunTex = uniSunTexture();
+  else { const need = [UNI.focus && UNI.focus !== 'sun' ? UNI.focus : null, ...UNI.bodies].find(b => b && !UNI.tex[b.k]); if (need) UNI.tex[need.k] = uniTexture(need.k, Object.keys(UNI_STY).indexOf(need.k) * 131 + 7); }
+  ctx.setTransform(UNI.dpr, 0, 0, UNI.dpr, 0, 0);
+  ctx.fillStyle = '#050607'; ctx.fillRect(0, 0, W, H);
+  const bg = UNI.bg, pz = Math.pow(cam.z / UNI.fitZ, .25);
+  ctx.globalAlpha = .55; const nw = W * 1.6 * pz, nh = H * 1.6 * pz; ctx.drawImage(bg.nb, W / 2 - nw / 2 - cam.x * cam.z * .03, H / 2 - nh / 2 - cam.y * cam.z * .03, nw, nh); ctx.globalAlpha = 1;
+  const ts = 1024 * Math.min(1.6, pz), ox = ((-cam.x * cam.z * .06) % ts + ts) % ts, oy = ((-cam.y * cam.z * .06) % ts + ts) % ts;
+  for (let x = ox - ts; x < W; x += ts) for (let y = oy - ts; y < H; y += ts) ctx.drawImage(bg.st, x, y, ts, ts);
+  /* órbitas */
+  const [cx, cy] = uniW2S(0, 0), fo = UNI.focus && UNI.focus !== 'sun' ? UNI.focus.orb : -1, ho = UNI.hover && UNI.hover !== 'sun' ? UNI.hover.orb : -1;
+  ctx.lineWidth = 1;
+  for (const o of UNI.orbits) { const on = o.r === fo || o.r === ho; ctx.strokeStyle = on ? 'rgba(245,197,66,.55)' : o.ouro ? 'rgba(245,197,66,.16)' : 'rgba(255,255,255,.08)'; if (!o.ouro) ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.ellipse(cx, cy, o.r * cam.z, o.r * UNI_K * cam.z, 0, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]); }
+  /* brilho do sol */
+  const sr = UNI_SUN * cam.z;
+  ctx.globalCompositeOperation = 'lighter';
+  let g = ctx.createRadialGradient(cx, cy, sr * .6, cx, cy, sr * 3.6); g.addColorStop(0, 'rgba(255,190,80,.30)'); g.addColorStop(.3, 'rgba(255,160,60,.08)'); g.addColorStop(1, 'rgba(255,140,40,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, sr * 3.6, 0, 6.2832); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+  /* planetas: os de trás antes do sol, os da frente depois */
+  const vis = UNI.bodies.slice().sort((a, b) => a.z - b.z); let budget = 4;
+  const drawBody = b => {
+    const [sx, sy] = uniW2S(b.x, b.y), r = b.R * cam.z; b.sx = sx; b.sy = sy; b.sr = r;
+    if (sx < -r * 3 || sx > W + r * 3 || sy < -r * 3 || sy > H + r * 3) return;
+    const lx = -b.x, ly = -b.z * UNI_K, lz = -b.z * UNI_KS, ll = Math.hypot(lx, ly, lz) || 1, L = [lx / ll, ly / ll, lz / ll];
+    if (b.moons) uniMoons(b, sx, sy, r, L, T, true);
+    if (b.ring) uniRing(b, sx, sy, r, L, true);
+    const D = Math.max(16, Math.min(440, Math.round(r * 2 * Math.min(1.5, UNI.dpr) / 8) * 8)), rot = b.spin * T;
+    const key = D + ':' + L.map(v => Math.round(v * 30)).join(',') + ':' + Math.round(rot * (D > 120 ? 400 : D > 40 ? 60 : 12)) + (b.g ? 'c' : 'v') + (UNI.tex[b.k] ? 't' : '');
+    if (key !== b.key && (budget > 0 || !b.spr || b === UNI.focus)) { if (uniSprite(b, D, L, rot)) { b.key = key; budget--; } }
+    if (b.spr && UNI.tex[b.k]) ctx.drawImage(b.spr, sx - r, sy - r, r * 2, r * 2);
+    else { const q = ctx.createRadialGradient(sx + L[0] * r * .5, sy + L[1] * r * .5, r * .1, sx, sy, r); q.addColorStop(0, `rgb(${b.st.atm.join(',')})`); q.addColorStop(1, '#08090b'); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.fill(); }
+    if (b.st.as > .3 && r > 3) { const ag = ctx.createRadialGradient(sx, sy, r * .96, sx, sy, r * 1.14), lit = Math.max(.15, (L[2] + 1) / 2); ag.addColorStop(0, `rgba(${b.st.atm.join(',')},${.32 * b.st.as * lit})`); ag.addColorStop(1, `rgba(${b.st.atm.join(',')},0)`); ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(sx, sy, r * 1.14, 0, 6.2832); ctx.fill(); }
+    if (b.ring) uniRing(b, sx, sy, r, L, false);
+    if (b.moons) uniMoons(b, sx, sy, r, L, T, false);
+    if (!b.g && (b === UNI.focus || b === UNI.hover)) { ctx.strokeStyle = 'rgba(245,197,66,.8)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sx, sy, r * 1.35 + 4, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]); }
+    if (b === UNI.focus && b.g) { ctx.strokeStyle = 'rgba(245,197,66,.6)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sx, sy, r * 1.3 + 5, 0, 6.2832); ctx.stroke(); }
+  };
+  vis.filter(b => b.z < 0).forEach(drawBody);
+  uniSun(cx, cy, sr, T);
+  vis.filter(b => b.z >= 0).forEach(drawBody);
+  /* nomes (sem sobrepor): ouro sempre; prata quando houver espaço */
+  const boxes = []; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  const label = (txt, x, y, font, col, force, y2) => { ctx.font = font; const w = ctx.measureText(txt).width + 8, hit = yy => { const bx = [x - w / 2, yy - 13, w, 17]; return boxes.some(o => bx[0] < o[0] + o[2] && bx[0] + bx[2] > o[0] && bx[1] < o[1] + o[3] && bx[1] + bx[3] > o[1]); };
+    if (hit(y)) { if (y2 != null && !hit(y2)) y = y2; else if (!force) return; } const bx = [x - w / 2, y - 13, w, 17]; boxes.push(bx);
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillText(txt, x + 1, y + 1); ctx.fillStyle = col; ctx.fillText(txt, x, y); };
+  label('PROTEMAXI', cx, cy + sr + 22, `700 ${Math.round(Math.max(11, Math.min(18, sr * .2)))}px ${UNI.font}`, '#f8e7b8', true);
+  const pri = UNI.bodies.slice().sort((a, b) => (b === UNI.focus) - (a === UNI.focus) || (b === UNI.hover) - (a === UNI.hover) || !!(b.g && b.g.ouro) - !!(a.g && a.g.ouro) || !!b.g - !!a.g || b.sr - a.sr);
+  for (const b of pri) {
+    if (b.sx < -40 || b.sx > W + 40 || b.sy < -40 || b.sy > H + 40) continue;
+    const imp = b === UNI.focus || b === UNI.hover, y = b.sy - b.sr * (b.ring ? 1.25 : 1) - 9;
+    if (b.g) { const ou = b.g.ouro, nm = b.g.nome.length > 26 && !imp ? b.g.nome.slice(0, 24) + '…' : b.g.nome;
+      label(nm, b.sx, y, `${imp || ou ? 700 : 600} ${imp ? 13 : ou ? 12 : 11}px ${UNI.font}`, imp ? '#ffffff' : ou ? '#f5d77a' : '#cfd6e2', imp || (ou && b.sr > 2), b.sy + b.sr * (b.ring ? 1.25 : 1) + 18); }
+    else if (imp || b.sr > 13) label(imp ? '+ Órbita livre' : 'Órbita livre', b.sx, y, `600 11px ${UNI.font}`, imp ? '#f5d77a' : 'rgba(200,210,225,.55)', imp);
+  }
+  const zl = $('#uniZl'); if (zl && UNI.frame % 6 === 0) zl.textContent = `Zoom ${(cam.z / UNI.fitZ).toFixed(1)}x`;
+}
+function uniSun(cx, cy, sr, T) {
+  const ctx = UNI.ctx;
+  if (UNI.sunTex) {
+    const D = Math.max(32, Math.min(560, Math.round(sr * 2 * Math.min(1.5, UNI.dpr) / 16) * 16)), rot = T * .004, key = D + ':' + Math.round(rot * 300);
+    if (key !== UNI.sunKey) { if (!UNI.sunGeo || UNI.sunGeo.D !== D) UNI.sunGeo = uniGeo(D, .2); if (!UNI.sunSpr || UNI.sunSpr.width !== D) { UNI.sunSpr = document.createElement('canvas'); UNI.sunSpr.width = UNI.sunSpr.height = D; } uniPaint(UNI.sunSpr, UNI.sunGeo, UNI.sunTex, rot, [0, 0, 1], null, { sun: true }); UNI.sunKey = key; }
+    ctx.drawImage(UNI.sunSpr, cx - sr, cy - sr, sr * 2, sr * 2);
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  let g = ctx.createRadialGradient(cx, cy, sr * .85, cx, cy, sr * 1.6); g.addColorStop(0, 'rgba(255,200,110,.45)'); g.addColorStop(.35, 'rgba(255,160,60,.14)'); g.addColorStop(1, 'rgba(255,140,40,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, sr * 1.6, 0, 6.2832); ctx.fill();
+  g = ctx.createRadialGradient(cx - sr * .25, cy - sr * .25, 0, cx, cy, sr); g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(.6, 'rgba(255,255,255,.02)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, sr, 0, 6.2832); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  /* logo BASE no centro do sol quando ele está grande */
+  if (UNI.logo && sr > 40) { const s = sr * .9; ctx.globalAlpha = Math.min(1, (sr - 40) / 40) * .92; ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, s / 2, 0, 6.2832); ctx.clip(); ctx.drawImage(UNI.logo, cx - s / 2, cy - s / 2, s, s); ctx.restore(); ctx.globalAlpha = 1; }
+}
+function uniMoons(b, sx, sy, r, L, T, back) {
+  const ctx = UNI.ctx; if (r < 3) return;
+  for (let i = 0; i < b.moons; i++) {
+    const R = r * (b.ring ? 2.45 : 1.75) + i * r * .45, a = b.mo + i * 2.1 + T * (.35 - i * .06), dz = Math.sin(a);
+    if ((dz < 0) !== back) continue;
+    const mx = sx + Math.cos(a) * R, my = sy + dz * R * UNI_K * .9, mr = Math.max(1.2, r * Math.max(.08, .16 - i * .02));
+    const g = ctx.createRadialGradient(mx + L[0] * mr * .6, my + L[1] * mr * .6, mr * .1, mx, my, mr); g.addColorStop(0, i % 2 ? '#e8dccb' : '#d9dde3'); g.addColorStop(.55, i % 2 ? '#8c7a66' : '#7c828c'); g.addColorStop(1, '#0b0c0e');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 6.2832); ctx.fill();
+  }
+}
+function uniRing(b, sx, sy, r, L, back) {
+  const ctx = UNI.ctx, r1 = r * 1.35, r2 = r * 2.05, sq = UNI_K * .8 + .05, lit = .35 + .65 * Math.max(0, -L[2] * .3 + .7), col = b.k === 'urano' ? [170, 215, 225] : b.k === 'violeta' ? [200, 170, 240] : b.k === 'safira' ? [170, 205, 255] : b.k === 'rosa' ? [250, 200, 220] : b.k === 'esmeralda' ? [180, 235, 200] : [214, 196, 160];
+  if (r < 2) return;
+  ctx.save(); ctx.translate(sx, sy); ctx.rotate(b.ringTilt);
+  ctx.beginPath(); if (back) ctx.rect(-r2 - 2, -r2 - 2, r2 * 2 + 4, r2 + 2); else ctx.rect(-r2 - 2, 0, r2 * 2 + 4, r2 + 2); ctx.clip();
+  const steps = Math.max(6, Math.min(40, r | 0)), rr = uniRng(uniHash(b.key2));
+  for (let i = 0; i < steps; i++) { const t = i / steps, a = (b.k === 'urano' ? (i % 5 === 0 ? .5 : .05) : (.18 + rr() * .5) * (t > .62 && t < .68 ? .1 : 1)) * lit;
+    ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${a})`; ctx.lineWidth = (r2 - r1) / steps + .6; const rad = r1 + (r2 - r1) * t; ctx.beginPath(); ctx.ellipse(0, 0, rad, rad * sq, 0, 0, 6.2832); ctx.stroke(); }
+  ctx.restore();
+}
+
 /* ============================================================
    ATUALIZAÇÕES — pop-up de novidades para toda a equipe
    (a cada versão nova: troque APP_VERSAO e acrescente no topo de NOVIDADES)
    ============================================================ */
-const APP_VERSAO = "2026.11.24-4";
+const APP_VERSAO = "2026.12.16-1";
 const NOVIDADES = [
+  { v: "2026.12.16-1", data: "16/12/2026", itens: ["🪐 Universo Protemaxi: em Clientes, botão Universo mostra a carteira como um sistema planetário — o sol é a Protemaxi e cada cliente é um planeta realista, com estilo próprio", "🥇 Clientes ouro nas órbitas perto do sol; 🥈 prata nos cinturões de fora; as outras contas do mesmo grupo viram luas", "🔍 Zoom pela roda, botões ou dois dedos, busca de cliente, tela cheia e cartão com responsável, contas e botão Abrir cliente"] },
   { v: "2026.11.24-4", data: "24/11/2026", itens: ["📊 Dashboard novo: quem está de plantão hoje, rota do dia, próximos plantões, visitas por inspetor e quanto falta para dar a volta na lista — sem OS"] },
   { v: "2026.11.24-3", data: "24/11/2026", itens: ["🔕 Popup de OS atrasada removido (e o aviso dele no sino)"] },
   { v: "2026.11.24-2", data: "24/11/2026", itens: ["🔒 Lista de clientes e carteira saíram do código: agora ficam só no banco online, protegido por login", "📂 Rota: a planilha é carregada pelo botão Escolher a planilha"] },
