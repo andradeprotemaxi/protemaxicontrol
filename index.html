@@ -406,6 +406,7 @@ function ico(n) {
     rota: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     painel: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
     os: '<path d="M9 4h6M9 4a2 2 0 0 0-2 2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-1a2 2 0 0 0-2-2"/><path d="M8 12h8M8 16h5"/>',
+    universo: '<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)"/>',
     clientes: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/>',
     importar: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
     arquivos: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -448,6 +449,7 @@ const PERMS = [
   ["arquivos", "Enviar arquivos"],
   ["coordenador", "Área do coordenador"],
   ["missoes", "Criar missões e marcar como realizado"],
+  ["universo", "Ver o Universo de clientes"],
 ];
 const PAPEIS = { admin: "Administrador", coordenador: "Coordenador", operador: "Operador", tecnico: "Técnico", visitante: "Visitante" };
 
@@ -742,7 +744,7 @@ const ROTAS = [
   ["rota", "Rota", false],
   ["os", "Ordens de serviço", false, true],
   ["clientes", "Clientes", false],
-  ["universo", "Universo", false, true],
+  ["universo", "Universo", false],
   ["importar", "Importar Inside / Segware", false],
   ["arquivos", "Arquivos", false],
   ["coordenador", "Coordenador", false],
@@ -755,6 +757,7 @@ function permitido(r) {
   if (r === "admin" || r === "arquivos") return isAdmin();
   if (r === "coordenador") return pode("coordenador") || S.me.papel === "coordenador";
   if (r === "importar") return pode("os") || pode("clientes");
+  if (r === "universo") return pode("universo");
   return true;
 }
 function go(r) { if (location.hash !== "#" + r) location.hash = r; else route(); }
@@ -768,7 +771,7 @@ addEventListener("hashchange", route);
 
 function renderNav() {
   $("#nav").innerHTML = ROTAS.filter(([r, , , oculto]) => !oculto && (S.me ? permitido(r) : r === "dashboard")).map(([r, l]) =>
-    `<a href="#${r}" class="${S.route === r || (r === "clientes" && S.route === "universo") ? "on" : ""}">${ico(r)}<span>${l.replace(" Inside / Segware", "")}</span></a>`).join("")
+    `<a href="#${r}" class="${S.route === r ? "on" : ""}">${ico(r)}<span>${l.replace(" Inside / Segware", "")}</span></a>`).join("")
     + (S.me ? (isAdmin() ? `<a href="${LINK_PROJETOS}" target="_blank" rel="noopener">${ico("projetos")}<span>Projetos</span><span class="lock">↗</span></a>` : "") : `<a href="#" id="navLogin">${ico("admin")}<span>Entrar</span></a>`);
   $("#navLogin") && ($("#navLogin").onclick = e => { e.preventDefault(); abrirLogin(); });
   $("#brand").innerHTML = `<a href="#" class="brandLk" title="Página principal"><img src="logo-96.png" alt=""><span>BASE<small>${esc(cfg().empresa)} Eletrônica</small></span></a>`;
@@ -1274,7 +1277,7 @@ VIEWS.clientes = el => {
     .sort((a, b) => ({ ouro: 0, prata: 1, bronze: 2 }[a.categoria] ?? 3) - ({ ouro: 0, prata: 1, bronze: 2 }[b.categoria] ?? 3) || a.nome.localeCompare(b.nome));
   const ed = pode("clientes");
   el.innerHTML = `<div class="tabs">${[["todos", "Todos", cl.length], ["ouro", "🥇 Ouro"], ["prata", "🥈 Prata"]].map(([v, l, n]) => `<button class="tab ${FC.tier === v ? "on" : ""}" data-t="${v}">${l}<span class="c">${n ?? cl.filter(c => (c.categoria || "") === v).length}</span></button>`).join("")}</div>
-  <div class="tools"><input class="in" id="cB" placeholder="Buscar cliente…" value="${esc(FC.busca)}" style="flex:1"><button class="btn" id="cUni">🪐 Universo</button>${ed ? `<button class="btn" id="cImp">Colar lista de clientes</button><button class="btn pri" id="cNovo">+ Novo cliente</button>` : ""}</div>
+  <div class="tools"><input class="in" id="cB" placeholder="Buscar cliente…" value="${esc(FC.busca)}" style="flex:1">${permitido("universo") ? `<button class="btn" id="cUni">🪐 Universo</button>` : ""}${ed ? `<button class="btn" id="cImp">Colar lista de clientes</button><button class="btn pri" id="cNovo">+ Novo cliente</button>` : ""}</div>
   ${arr.length ? `<div class="grid">${arr.map(c => { const p = os.filter(o => norm(o.cliente) === norm(c.nome)); const at = p.filter(o => atraso(o) > 0).length; return `<div class="item click" data-c="${esc(c.id)}"><div class="t"><span class="medal ${c.categoria}" style="${c.categoria ? "" : "background:var(--line)"}"></span>${esc(c.nome)}${c.popup && c.popup.modo === "personalizado" ? ' <span title="Popup personalizado">🔔</span>' : c.popup && c.popup.modo === "desligado" ? ' <span title="Popup desligado">🔕</span>' : ""}</div><div class="k">${pillTier(c.categoria)} ${c.codigo ? "· conta " + esc(c.codigo) : ""}${c.grupo ? " · " + esc(c.grupo) : ""}</div>${c.responsavel || c.cidade ? `<div class="k">${c.responsavel ? "Resp.: <b>" + esc(c.responsavel) + "</b>" : ""}${c.responsavel && c.cidade ? " · " : ""}${esc(c.cidade || "")}${c.bairro ? " / " + esc(c.bairro) : ""}</div>` : ""}<div class="k">${p.length} OS pendente(s)${at ? ` · <b style="color:#fca5a5">${at} atrasada(s)</b>` : ""}</div>${c.telefone ? `<div class="k">${esc(c.telefone)}</div>` : ""}${ed ? `<div style="margin-top:8px"><button type="button" class="btn sm" data-ppc="${esc(c.id)}" title="Dias, datas e horários do aviso deste cliente">🔔 Popup${c.popup && c.popup.modo === "personalizado" ? " · " + c.popup.horarios.length + "x/dia" : c.popup && c.popup.modo === "desligado" ? " · desligado" : ""}</button></div>` : ""}</div>`; }).join("")}</div>` : '<div class="empty">Nenhum cliente. Use “Colar lista de clientes” para importar todos de uma vez.</div>'}`;
   $$("[data-t]", el).forEach(b => b.onclick = () => { FC.tier = b.dataset.t; renderAll(); });
   $("#cB").oninput = e => { FC.busca = e.target.value; clearTimeout(VIEWS._t); VIEWS._t = setTimeout(() => { renderAll(); const i = $("#cB"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
@@ -3137,8 +3140,9 @@ function uniRing(b, sx, sy, r, L, back) {
    ATUALIZAÇÕES — pop-up de novidades para toda a equipe
    (a cada versão nova: troque APP_VERSAO e acrescente no topo de NOVIDADES)
    ============================================================ */
-const APP_VERSAO = "2026.12.16-1";
+const APP_VERSAO = "2026.12.16-2";
 const NOVIDADES = [
+  { v: "2026.12.16-2", data: "16/12/2026", itens: ["🪐 Universo agora tem lugar próprio no menu e uma permissão só para ele: o administrador escolhe quem pode ver (Admin → usuário → Ver o Universo de clientes)"] },
   { v: "2026.12.16-1", data: "16/12/2026", itens: ["🪐 Universo Protemaxi: em Clientes, botão Universo mostra a carteira como um sistema planetário — o sol é a Protemaxi e cada cliente é um planeta realista, com estilo próprio", "🥇 Clientes ouro nas órbitas perto do sol; 🥈 prata nos cinturões de fora; as outras contas do mesmo grupo viram luas", "🔍 Zoom pela roda, botões ou dois dedos, busca de cliente, tela cheia e cartão com responsável, contas e botão Abrir cliente"] },
   { v: "2026.11.24-4", data: "24/11/2026", itens: ["📊 Dashboard novo: quem está de plantão hoje, rota do dia, próximos plantões, visitas por inspetor e quanto falta para dar a volta na lista — sem OS"] },
   { v: "2026.11.24-3", data: "24/11/2026", itens: ["🔕 Popup de OS atrasada removido (e o aviso dele no sino)"] },
