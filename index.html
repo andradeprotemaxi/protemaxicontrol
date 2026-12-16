@@ -355,6 +355,10 @@ body.uni-lock{overflow:hidden}
 .veiHd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .veiComp{max-width:120px;max-height:90px;border-radius:8px;margin-top:4px;cursor:zoom-in;object-fit:cover}
 @media (max-width:700px){.veiUps{grid-template-columns:1fr}.veiFotos img,.veiSem{width:46vw;height:110px}.veiFoto{width:64px;height:64px;flex-basis:64px}}
+
+/* ---------- sem internet ---------- */
+#offBar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:950;max-width:min(680px,calc(100% - 24px));background:#2a1f08;border:1px solid rgba(245,158,11,.55);color:#fde7b0;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+@media (max-width:700px){#offBar{bottom:78px}}
 </style>
 </head>
 <body>
@@ -711,7 +715,7 @@ async function entrar(login, pin) {
   API.presence.beat(); iniciarSessao(); renderAll();
 }
 function sair() {
-  API.presence.leave(); LS.del("pm_login");
+  API.presence.leave(); LS.del("pm_login"); try { SNAP.del("ultimo"); } catch {}
   if (S.sessaoId) API.save("sessao", S.sessaoId, { ...T("sessao")[S.sessaoId], fim: Date.now() }).catch(() => {});
   S.me = null; S.pin = null; clearInterval(S._sessT);
   if (API === Supa) { location.hash = "dashboard"; location.reload(); return; }
@@ -810,7 +814,7 @@ function renderNav() {
     + (S.me ? (isAdmin() ? `<a href="${LINK_PROJETOS}" target="_blank" rel="noopener">${ico("projetos")}<span>Projetos</span><span class="lock">↗</span></a>` : "") : `<a href="#" id="navLogin">${ico("admin")}<span>Entrar</span></a>`);
   $("#navLogin") && ($("#navLogin").onclick = e => { e.preventDefault(); abrirLogin(); });
   $("#brand").innerHTML = `<a href="#" class="brandLk" title="Página principal"><img src="logo-96.png" alt=""><span>BASE<small>${esc(cfg().empresa)} Eletrônica</small></span></a>`;
-  $("#modo").innerHTML = (API === Supa ? "● Conectado ao banco online" : "● Modo local (só neste navegador)") + "<br><span style=\"opacity:.7\">Desenvolvido por </span><b style=\"color:#fff\">Andrade</b><span style=\"opacity:.7\"> · <a href=\"#\" onclick=\"mostrarNovidades(true);return false\" style=\"color:inherit\">novidades</a></span>";
+  $("#modo").innerHTML = (S.offline ? "📴 Sem internet · só consulta" : API === Supa ? "● Conectado ao banco online" : "● Modo local (só neste navegador)") + "<br><span style=\"opacity:.7\">Desenvolvido por </span><b style=\"color:#fff\">Andrade</b><span style=\"opacity:.7\"> · <a href=\"#\" onclick=\"mostrarNovidades(true);return false\" style=\"color:inherit\">novidades</a></span>";
 }
 function renderHeader() {
   const onl = S.me ? [userById(S.me.id) || S.me, ...Object.keys(S.online).filter(id => id !== S.me.id).map(userById).filter(Boolean)] : [];
@@ -2114,7 +2118,7 @@ function rgerar(de, ate, cf) {
 }
 let _rotaLock = false;
 async function rotaAuto() {
-  if (_rotaLock || !S.me || !pode("coordenador") || !T("coord_rotacfg").geral) return;
+  if (S.offline || _rotaLock || !S.me || !pode("coordenador") || !T("coord_rotacfg").geral) return;
   const cf = rcfg(), h = rhorizonte(); if (cf.ate && cf.ate >= h) return rotaDriveAuto();
   _rotaLock = true;
   try {
@@ -3342,8 +3346,9 @@ function registrarServico(vid, mid, tipo) {
    ATUALIZAÇÕES — pop-up de novidades para toda a equipe
    (a cada versão nova: troque APP_VERSAO e acrescente no topo de NOVIDADES)
    ============================================================ */
-const APP_VERSAO = "2026.12.16-5";
+const APP_VERSAO = "2026.12.16-6";
 const NOVIDADES = [
+  { v: "2026.12.16-6", data: "16/12/2026", itens: ["📴 Abre sem internet: o BASE guarda os últimos dados no aparelho e, sem internet, mostra tudo para consulta (clientes, rota, universo, veículos…). Quando a internet volta, ele atualiza sozinho", "🔒 Ao tocar em Sair, os dados guardados no aparelho são apagados"] },
   { v: "2026.12.16-5", data: "16/12/2026", itens: ["📋 Clientes: a lista agora fica recolhida — toque em Abrir lista de clientes e ela abre numa caixa com barra de rolagem (a busca abre sozinha)", "🚗 Nova aba Veículos: cadastro com foto do veículo e do documento (registro/CRLV), placa, renavam, KM, responsável, licenciamento e seguro", "🛢️ Controle de manutenção: troca de óleo, troca de peças, revisão, pneus, freios… com data, KM, valor, oficina e foto da nota; o app avisa quando o óleo está perto ou vencido e soma os gastos"] },
   { v: "2026.12.16-4", data: "16/12/2026", itens: ["🔄 Universo em 360°: arraste para girar o sistema inteiro e inclinar a vista; toque num planeta e arraste para girar o próprio planeta e ver os polos — o giro desliza e para devagar", "🖐️ Mover o mapa: botão direito ou Shift + arrastar (no celular, dois dedos)"] },
   { v: "2026.12.16-3", data: "16/12/2026", itens: ["☀️ Universo: o sol agora aparece limpo, sem o símbolo da BASE no meio"] },
@@ -3527,6 +3532,50 @@ function chatMudou(tipo) {
 
 /* ---------------- inicialização ---------------- */
 function relogio() { const d = new Date(); $("#clock").textContent = d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }) + " · " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }
+
+/* =====================================================================
+   SEM INTERNET — o app abre com os últimos dados salvos neste aparelho
+   (IndexedDB). Só consulta: para gravar precisa de internet. Quando a
+   internet volta, o app recarrega sozinho com os dados novos.
+   ===================================================================== */
+const SNAP = {
+  _db: null,
+  abrir() { return this._db || (this._db = new Promise((ok, no) => { try { const r = indexedDB.open("base_offline", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } })); },
+  async get(k) { const db = await this.abrir(); return new Promise((ok, no) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); },
+  async set(k, v) { const db = await this.abrir(); return new Promise((ok, no) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = () => ok(); t.onerror = () => no(t.error); }); },
+  async del(k) { const db = await this.abrir(); return new Promise(ok => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").delete(k); t.oncomplete = () => ok(); t.onerror = () => ok(); }); },
+};
+const ehRede = e => !navigator.onLine || /fetch|network|load failed|conex|supabase|timeout|aborted/i.test(String((e && (e.message || e)) || ""));
+const MSG_OFF = "📴 Sem internet: o app está só para consulta. Quando a internet voltar, você pode salvar.";
+let _snapT = 0;
+function guardarSnap() {
+  if (S.offline || API !== Supa) return;
+  clearTimeout(_snapT);
+  _snapT = setTimeout(() => { try { SNAP.set("ultimo", { at: Date.now(), me: S.me || null, users: S.users || [], db: S.db || {}, pub: S.pub || null }).catch(() => {}); } catch {} }, 1500);
+}
+/* API de quando está sem internet: lê o que foi salvo, não grava nada */
+function apiOffline(snap) {
+  const base = {
+    async loadAll() { return { users: snap?.users || [], regs: snap?.db || {} }; },
+    async login() { return snap?.me || null; },
+    start() {}, sync() {}, ping() {}, publico() {},
+    presence: { track() {}, leave() {}, beat() {}, read() {} },
+  };
+  return new Proxy(base, { get: (t, p) => p in t ? t[p] : async () => { throw new Error(MSG_OFF); } });
+}
+async function modoOffline(sv) {
+  let snap = null; try { snap = await SNAP.get("ultimo"); } catch {}
+  S.offline = true; S.offAt = snap?.at || 0; API = apiOffline(snap);
+  if (snap) { S.users = snap.users || []; S.db = snap.db || {}; S.pub = snap.pub || null; if (sv && snap.me && snap.me.login === sv.login) { S.me = snap.me; S.pin = sv.pin; } }
+  const bar = document.createElement("div"); bar.id = "offBar";
+  bar.innerHTML = snap ? `📴 <b>Sem internet</b> — mostrando os dados salvos em ${new Date(snap.at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}. Só consulta; atualiza sozinho quando a internet voltar.`
+    : `📴 <b>Sem internet</b> e ainda não há dados salvos neste aparelho. Abra o BASE uma vez com internet (logado) para ele guardar os dados.`;
+  document.body.appendChild(bar); document.body.classList.add("off");
+  const volta = () => { bar.innerHTML = "🌐 Internet de volta — atualizando…"; setTimeout(() => location.reload(), 800); };
+  addEventListener("online", volta);
+  setInterval(async () => { try { const r = await fetch(SB.url + "/auth/v1/health", { cache: "no-store", headers: { apikey: SB.key } }); if (r.status < 500) volta(); } catch {} }, 30000);
+}
+
 let _wl = null; const telaAcesa = async () => { try { if (document.body.classList.contains("tv") && "wakeLock" in navigator && !document.hidden) _wl = await navigator.wakeLock.request("screen"); } catch {} };
 addEventListener("visibilitychange", telaAcesa);
 $("#btnTv").onclick = async () => { document.body.classList.toggle("tv"); telaAcesa(); try { if (document.body.classList.contains("tv")) await document.documentElement.requestFullscreen(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch {} };
@@ -3537,14 +3586,14 @@ addEventListener("keydown", e => { if (e.key === "Escape") { document.body.class
   if (LS.get("pm_tv", false)) { document.body.classList.add("tv"); setTimeout(telaAcesa, 1000); }
   new MutationObserver(() => LS.set("pm_tv", document.body.classList.contains("tv"))).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   $("#main").innerHTML = '<div class="empty">Carregando…</div>';
-  try { if (API === Supa) await Supa.init(); }
-  catch (e) { toast(e.message + " — usando modo local.", "bad"); API = Local; }
+  const online = API === Supa; let semNet = online && !navigator.onLine;
+  if (online && !semNet) { try { await Promise.race([Supa.init(), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 12000))]); } catch (e) { semNet = true; } }
   const sv = LS.get("pm_login", null);
   let maqPend = null;
-  if (sv) { try { const u = await API.login(sv.login, sv.pin); if (u?.maquina) maqPend = [sv.login, sv.pin, u]; else if (u) { S.me = u; S.pin = sv.pin; } else LS.del("pm_login"); } catch {} }
-  try { const { users, regs } = await API.loadAll(); S.users = users; S.db = regs; }
-  catch (e) { toast("Erro ao conectar: " + e.message, "bad"); }
-  API.start();
+  if (!semNet && sv) { try { const u = await API.login(sv.login, sv.pin); if (u?.maquina) maqPend = [sv.login, sv.pin, u]; else if (u) { S.me = u; S.pin = sv.pin; } else LS.del("pm_login"); } catch (e) { if (ehRede(e)) semNet = true; } }
+  if (!semNet) { try { const { users, regs } = await API.loadAll(); S.users = users; S.db = regs; } catch (e) { if (online && ehRede(e)) semNet = true; else toast("Erro ao conectar: " + e.message, "bad"); } }
+  if (semNet) { S.me = null; await modoOffline(sv); }
+  else { API.start(); if (API === Supa) { guardarSnap(); setInterval(guardarSnap, 60000); addEventListener("visibilitychange", () => { if (document.hidden) guardarSnap(); }); } }
   if (S.me) iniciarSessao();
   route();
   if (S.me) { setTimeout(rotaAuto, 5000); setInterval(rotaAuto, 30 * 60000); }
