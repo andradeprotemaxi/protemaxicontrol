@@ -2937,7 +2937,6 @@ function uniBuild() {
   cv.addEventListener('dblclick', e => { const r = cv.getBoundingClientRect(); uniZoomBy(2, e.clientX - r.left, e.clientY - r.top); });
   new ResizeObserver(() => uniResize()).observe(w);
   UNI.bg = uniBackground();
-  const lg = new Image(); lg.onload = () => { UNI.logo = lg; }; lg.src = 'logo-192.png';
 }
 const UNI_FS_IC = { on: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', off: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' };
 const uniFsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -3112,8 +3111,6 @@ function uniSun(cx, cy, sr, T) {
   g = ctx.createRadialGradient(cx - sr * .25, cy - sr * .25, 0, cx, cy, sr); g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(.6, 'rgba(255,255,255,.02)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, sr, 0, 6.2832); ctx.fill();
   ctx.globalCompositeOperation = 'source-over';
-  /* logo BASE no centro do sol quando ele está grande */
-  if (UNI.logo && sr > 40) { const s = sr * .9; ctx.globalAlpha = Math.min(1, (sr - 40) / 40) * .92; ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, s / 2, 0, 6.2832); ctx.clip(); ctx.drawImage(UNI.logo, cx - s / 2, cy - s / 2, s, s); ctx.restore(); ctx.globalAlpha = 1; }
 }
 function uniMoons(b, sx, sy, r, L, T, back) {
   const ctx = UNI.ctx; if (r < 3) return;
@@ -3140,8 +3137,9 @@ function uniRing(b, sx, sy, r, L, back) {
    ATUALIZAÇÕES — pop-up de novidades para toda a equipe
    (a cada versão nova: troque APP_VERSAO e acrescente no topo de NOVIDADES)
    ============================================================ */
-const APP_VERSAO = "2026.12.16-2";
+const APP_VERSAO = "2026.12.16-3";
 const NOVIDADES = [
+  { v: "2026.12.16-3", data: "16/12/2026", itens: ["☀️ Universo: o sol agora aparece limpo, sem o símbolo da BASE no meio"] },
   { v: "2026.12.16-2", data: "16/12/2026", itens: ["🪐 Universo agora tem lugar próprio no menu e uma permissão só para ele: o administrador escolhe quem pode ver (Admin → usuário → Ver o Universo de clientes)"] },
   { v: "2026.12.16-1", data: "16/12/2026", itens: ["🪐 Universo Protemaxi: em Clientes, botão Universo mostra a carteira como um sistema planetário — o sol é a Protemaxi e cada cliente é um planeta realista, com estilo próprio", "🥇 Clientes ouro nas órbitas perto do sol; 🥈 prata nos cinturões de fora; as outras contas do mesmo grupo viram luas", "🔍 Zoom pela roda, botões ou dois dedos, busca de cliente, tela cheia e cartão com responsável, contas e botão Abrir cliente"] },
   { v: "2026.11.24-4", data: "24/11/2026", itens: ["📊 Dashboard novo: quem está de plantão hoje, rota do dia, próximos plantões, visitas por inspetor e quanto falta para dar a volta na lista — sem OS"] },
