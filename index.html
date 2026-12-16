@@ -857,9 +857,9 @@ function route() {
 addEventListener("hashchange", route);
 
 function renderNav() {
-  $("#nav").innerHTML = ROTAS.filter(([r, , , oculto]) => !oculto && (S.me ? (r === "arquivos" ? permitido("arquivos") || permitido("importar") : permitido(r)) : r === "dashboard")).map(([r, l]) =>
+  $("#nav").innerHTML = ROTAS.filter(([r, , , oculto]) => !oculto && r !== "admin" && (S.me ? (r === "arquivos" ? permitido("arquivos") || permitido("importar") : permitido(r)) : r === "dashboard")).map(([r, l]) =>
     `<a href="#${r === "arquivos" && !permitido("arquivos") ? "importar" : r}" class="${S.route === r || (r === "arquivos" && S.route === "importar") ? "on" : ""}">${ico(r)}<span>${l.replace(" Inside / Segware", "")}</span></a>`).join("")
-    + (S.me ? (isAdmin() ? `<a href="${LINK_PROJETOS}" target="_blank" rel="noopener">${ico("projetos")}<span>Projetos</span><span class="lock">↗</span></a>` : "") : `<a href="#" id="navLogin">${ico("admin")}<span>Entrar</span></a>`);
+    + (S.me ? (isAdmin() ? `<a href="${LINK_PROJETOS}" target="_blank" rel="noopener">${ico("projetos")}<span>Projetos</span><span class="lock">↗</span></a>` : "") + (permitido("admin") ? `<a href="#admin" class="${S.route === "admin" ? "on" : ""}">${ico("admin")}<span>Admin</span></a>` : "") : `<a href="#" id="navLogin">${ico("admin")}<span>Entrar</span></a>`);
   $("#navLogin") && ($("#navLogin").onclick = e => { e.preventDefault(); abrirLogin(); });
   $("#brand").innerHTML = `<a href="#" class="brandLk" title="Página principal"><img src="logo-96.png" alt=""><span>BASE<small>${esc(cfg().empresa)} Eletrônica</small></span></a>`;
   $("#modo").innerHTML = (S.offline ? "📴 Sem internet · só consulta" : API === Supa ? "● Conectado ao banco online" : "● Modo local (só neste navegador)") + "<br><span style=\"opacity:.7\">Desenvolvido por </span><b style=\"color:var(--tx)\">Andrade</b><span style=\"opacity:.7\"> · <a href=\"#\" onclick=\"mostrarNovidades(true);return false\" style=\"color:inherit\">novidades</a></span>";
@@ -3472,8 +3472,9 @@ function registrarServico(vid, mid, tipo) {
    ATUALIZAÇÕES — pop-up de novidades para toda a equipe
    (a cada versão nova: troque APP_VERSAO e acrescente no topo de NOVIDADES)
    ============================================================ */
-const APP_VERSAO = "2026.12.16-9";
+const APP_VERSAO = "2026.12.16-10";
 const NOVIDADES = [
+  { v: "2026.12.16-10", data: "16/12/2026", itens: ["⚙️ Admin agora fica por último no menu"] },
   { v: "2026.12.16-9", data: "16/12/2026", itens: ["📅 Calendário do checklist com botão Minimizar: mostra só a semana (‹ › anda de semana em semana) e ▼ Mês volta ao mês inteiro — fica salvo no aparelho"] },
   { v: "2026.12.16-8", data: "16/12/2026", itens: ["🧹 Ordens de serviço removidas: o BASE agora é só controle interno — saíram OS do Painel, dos clientes, da importação do Inside, dos avisos e dos relatórios", "👥 Clientes, Universo, Rota, Veículos, Coordenador e o resto continuam iguais", "🏠 Painel novo com atalhos para as áreas do app"] },
   { v: "2026.12.16-7", data: "16/12/2026", itens: ["📁 Importar agora fica dentro de Arquivos: um item só no menu, com as abas Arquivos e Importar", "☀️🌙 Botão no topo para trocar entre modo dia (claro) e modo noite (escuro) — fica salvo no aparelho", "🗓️ Escalas numa lista recolhida: toque em Escalas para abrir, filtrar, editar o nome, excluir ou criar uma nova", "▦ Coordenador em planilha: Quadro de funcionários (e as outras listas) agora abre como tabela — clique na célula, altere e salva sozinho", "➕ Botão Adicionar linha e 🗑 para excluir; Enter desce para a linha de baixo", "▤ Dá para voltar à visão em cartões pelo botão Ver em cartões"] },

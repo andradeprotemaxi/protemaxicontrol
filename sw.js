@@ -1,5 +1,5 @@
 // Service worker: deixa o app instalável, abre SEM INTERNET (usa a última cópia salva) e abre o app ao tocar na notificação.
-const CACHE = "central-v16";
+const CACHE = "central-v17";
 const LIBS = "base-libs-v2";
 const ARQ = ["./", "index.html", "manifest.json", "logo-192.png", "logo-512.png", "logo-96.png", "protemaxi.png", "icon.svg"];
 const CDN = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"];
