@@ -148,6 +148,7 @@ textarea.in{width:100%;min-height:120px;resize:vertical}
 .toast div.bad{border-left-color:var(--bad)} .toast div.ok{border-left-color:var(--ok)}
 /* calendário */
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal.calMin .d{aspect-ratio:auto;min-height:46px;padding:5px 7px}
 .cal .wd{color:var(--tx3);font-size:11.5px;text-align:center;font-weight:700;text-transform:uppercase}
 .cal .d{aspect-ratio:1/.8;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:54px}
 .cal .d.out{opacity:.25;cursor:default}
@@ -2165,7 +2166,7 @@ function imprimirRel(texto) {
 }
 
 /* ---------- Admin ---------- */
-let admTab = "checklist", calMes = null, calSel = null;
+let admTab = "checklist", calMes = null, calSel = null, calMin = LS.get("pm_calMin", false);
 /* ============================================================
    ROTA DOS INSPETORES — fila única de clientes que gira sozinha
    - cada plantão pega os próximos clientes da fila; no fim volta pro começo
@@ -2557,18 +2558,20 @@ const tarefasDoDia = d => lista("tarefa").filter(t => t.ativo !== false && (t.di
 const feito = (d, tid) => !!T("check")[d + "_" + tid]?.ok;
 ADM.checklist = el => {
   calMes ||= hoje().slice(0, 7); calSel ||= hoje();
+  if (calMin && calSel.slice(0, 7) !== calMes) calSel = calMes === hoje().slice(0, 7) ? hoje() : calMes + "-01";
   const [y, m] = calMes.split("-").map(Number);
   const first = new Date(y, m - 1, 1); const start = new Date(first); start.setDate(1 - first.getDay());
   const cells = [];
   for (let i = 0; i < 42; i++) { const d = new Date(start); d.setDate(start.getDate() + i); cells.push(d); }
+  if (calMin) { const ref = dt(calSel), ini = new Date(ref); ini.setDate(ref.getDate() - ref.getDay()); cells.length = 0; for (let i = 0; i < 7; i++) { const d = new Date(ini); d.setDate(ini.getDate() + i); cells.push(d); } }
   const nomeMes = (n => n[0].toUpperCase() + n.slice(1))(first.toLocaleDateString("pt-BR", { month: "long" })) + " " + y;
   const ts = tarefasDoDia(calSel);
   const nf = typeof Notification !== "undefined" ? Notification.permission : "unsupported";
   el.innerHTML = `
   ${nf !== "granted" ? `<div class="hint">🔔 Para receber os avisos das tarefas no celular/computador, <button class="btn sm pri" id="bNotif">ativar notificações</button> ${nf === "unsupported" ? "<br><small>Este navegador não suporta notificações. No celular, instale o app (menu do Chrome → Adicionar à tela inicial).</small>" : ""}</div>` : ""}
-  <div class="row" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);margin-top:0">
-    <div class="card"><h2><button class="btn sm" id="mP">‹</button><span style="min-width:150px;text-align:center">${nomeMes}</span><button class="btn sm" id="mN">›</button><span class="sp"></span><button class="btn sm" id="mH">Hoje</button></h2>
-      <div class="cal">${DIAS.map(d => `<div class="wd">${d}</div>`).join("")}${cells.map(d => { const s = ymd(d); const t = tarefasDoDia(s); const f = t.filter(x => feito(s, x.id)).length; const pct = t.length ? Math.round(f / t.length * 100) : 0; return `<div class="d ${d.getMonth() !== m - 1 ? "out" : ""} ${s === hoje() ? "today" : ""} ${s === calSel ? "sel" : ""} ${t.length && f === t.length ? "full" : ""}" data-day="${s}"><span class="n">${d.getDate()}</span>${t.length ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}</div>`; }).join("")}</div>
+  <div class="row" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);margin-top:0;align-items:start">
+    <div class="card"><h2><button class="btn sm" id="mP">‹</button><span style="min-width:150px;text-align:center">${nomeMes}</span><button class="btn sm" id="mN">›</button><span class="sp"></span><button class="btn sm" id="mH">Hoje</button><button class="btn sm" id="mMin" title="${calMin ? "Mostrar o mês inteiro" : "Minimizar o calendário"}">${calMin ? "▼ Mês" : "▲ Minimizar"}</button></h2>
+      <div class="cal ${calMin ? "calMin" : ""}">${DIAS.map(d => `<div class="wd">${d}</div>`).join("")}${cells.map(d => { const s = ymd(d); const t = tarefasDoDia(s); const f = t.filter(x => feito(s, x.id)).length; const pct = t.length ? Math.round(f / t.length * 100) : 0; return `<div class="d ${d.getMonth() !== m - 1 ? "out" : ""} ${s === hoje() ? "today" : ""} ${s === calSel ? "sel" : ""} ${t.length && f === t.length ? "full" : ""}" data-day="${s}"><span class="n">${d.getDate()}</span>${t.length ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}</div>`; }).join("")}</div>
     </div>
     <div class="card"><h2>${calSel === hoje() ? "Hoje" : br(calSel)} · ${DIAS[dt(calSel).getDay()]}<span class="sp"></span><span class="pill">${ts.filter(t => feito(calSel, t.id)).length}/${ts.length}</span></h2>
       ${ts.length ? ts.map(t => { const ok = feito(calSel, t.id); const ck = T("check")[calSel + "_" + t.id]; return `<div class="task ${ok ? "done" : ""}"><button class="ck ${ok ? "on" : ""}" data-ck="${esc(t.id)}">${ok ? "✓" : ""}</button><div style="flex:1"><div class="tt">${esc(t.titulo)}</div><small class="muted">${esc(t.hora || "")}${ok && ck.em ? " · feito às " + new Date(ck.em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}</small></div></div>`; }).join("") : '<div class="empty">Nenhuma tarefa para este dia.</div>'}
@@ -2576,10 +2579,11 @@ ADM.checklist = el => {
       ${lista("tarefa").sort((a, b) => String(a.hora).localeCompare(String(b.hora))).map(t => `<div class="task" style="cursor:pointer" data-te="${esc(t.id)}"><b style="font-variant-numeric:tabular-nums">${esc(t.hora || "--:--")}</b><div style="flex:1"><div class="tt">${esc(t.titulo)}</div><small class="muted">${(t.dias || []).length === 7 ? "Todos os dias" : (t.dias || []).map(d => DIAS[d]).join(", ")}${t.ativo === false ? " · pausada" : ""}</small></div></div>`).join("") || '<p class="muted">Nenhuma tarefa.</p>'}
     </div>
   </div>`;
-  const mv = n => { const d = new Date(y, m - 1 + n, 1); calMes = ymd(d).slice(0, 7); renderAll(); };
+  const mv = n => { if (calMin) { calSel = addDias(calSel, 7 * n); calMes = calSel.slice(0, 7); return renderAll(); } const d = new Date(y, m - 1 + n, 1); calMes = ymd(d).slice(0, 7); renderAll(); };
+  $("#mMin").onclick = () => { calMin = !calMin; LS.set("pm_calMin", calMin); renderAll(); };
   $("#mP").onclick = () => mv(-1); $("#mN").onclick = () => mv(1);
   $("#mH").onclick = () => { calMes = hoje().slice(0, 7); calSel = hoje(); renderAll(); };
-  $$("[data-day]", el).forEach(c => c.onclick = () => { if (c.classList.contains("out")) return; calSel = c.dataset.day; renderAll(); });
+  $$("[data-day]", el).forEach(c => c.onclick = () => { if (c.classList.contains("out") && !calMin) return; calSel = c.dataset.day; calMes = calSel.slice(0, 7); renderAll(); });
   $$("[data-ck]", el).forEach(b => b.onclick = async () => { const k = calSel + "_" + b.dataset.ck; const ok = !feito(calSel, b.dataset.ck); try { await salvar("check", k, { ok, em: Date.now(), por: S.me.nome }); } catch (e) { toast(e.message, "bad"); } });
   $$("[data-te]", el).forEach(d => d.onclick = () => abrirTarefa(d.dataset.te));
   $("#tN").onclick = () => abrirTarefa(null);
@@ -3468,8 +3472,9 @@ function registrarServico(vid, mid, tipo) {
    ATUALIZAÇÕES — pop-up de novidades para toda a equipe
    (a cada versão nova: troque APP_VERSAO e acrescente no topo de NOVIDADES)
    ============================================================ */
-const APP_VERSAO = "2026.12.16-8";
+const APP_VERSAO = "2026.12.16-9";
 const NOVIDADES = [
+  { v: "2026.12.16-9", data: "16/12/2026", itens: ["📅 Calendário do checklist com botão Minimizar: mostra só a semana (‹ › anda de semana em semana) e ▼ Mês volta ao mês inteiro — fica salvo no aparelho"] },
   { v: "2026.12.16-8", data: "16/12/2026", itens: ["🧹 Ordens de serviço removidas: o BASE agora é só controle interno — saíram OS do Painel, dos clientes, da importação do Inside, dos avisos e dos relatórios", "👥 Clientes, Universo, Rota, Veículos, Coordenador e o resto continuam iguais", "🏠 Painel novo com atalhos para as áreas do app"] },
   { v: "2026.12.16-7", data: "16/12/2026", itens: ["📁 Importar agora fica dentro de Arquivos: um item só no menu, com as abas Arquivos e Importar", "☀️🌙 Botão no topo para trocar entre modo dia (claro) e modo noite (escuro) — fica salvo no aparelho", "🗓️ Escalas numa lista recolhida: toque em Escalas para abrir, filtrar, editar o nome, excluir ou criar uma nova", "▦ Coordenador em planilha: Quadro de funcionários (e as outras listas) agora abre como tabela — clique na célula, altere e salva sozinho", "➕ Botão Adicionar linha e 🗑 para excluir; Enter desce para a linha de baixo", "▤ Dá para voltar à visão em cartões pelo botão Ver em cartões"] },
   { v: "2026.12.16-6", data: "16/12/2026", itens: ["📴 Abre sem internet: o BASE guarda os últimos dados no aparelho e, sem internet, mostra tudo para consulta (clientes, rota, universo, veículos…). Quando a internet volta, ele atualiza sozinho", "🔒 Ao tocar em Sair, os dados guardados no aparelho são apagados"] },
