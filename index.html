@@ -323,6 +323,38 @@ body.uni-lock{overflow:hidden}
 .uni-tt{position:absolute;left:0;top:0;opacity:0;pointer-events:none;background:rgba(0,0,0,.8);color:#fff;font-size:12px;padding:4px 8px;border-radius:7px;z-index:3;transition:opacity .12s;white-space:nowrap}
 .uni-tip{font-size:12px;margin-top:8px}
 @media (max-width:700px){.uni{height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:360px}.uni-tip{display:none}.uniTop .muted{font-size:12.5px}.uni-card{font-size:12.5px;padding:10px 12px;max-height:44%}.uni-contas{max-height:96px;overflow:auto}.uni-stats b{font-size:14px}}
+
+/* ---------- Clientes: lista recolhida com rolagem ---------- */
+.cliTog{width:100%;justify-content:center;margin-bottom:10px;padding:11px 14px}
+.cliScroll{max-height:62vh;overflow:auto;padding-right:4px;border-radius:12px;overscroll-behavior:contain}
+.cliScroll.fechada{display:none}
+.cliScroll::-webkit-scrollbar{width:9px}.cliScroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+/* ---------- Veículos ---------- */
+.veiKpi{margin-bottom:14px}.veiKpi .v{font-size:30px}
+.veiCard{flex-direction:row!important;gap:12px!important;align-items:flex-start;cursor:pointer}
+.veiFoto{width:84px;height:84px;flex:0 0 84px;border-radius:10px;overflow:hidden;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:34px}
+.veiFoto img{width:100%;height:100%;object-fit:cover}
+.veiTx{flex:1;min-width:0}
+.veiChips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.chipV{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.chipV.ok{color:var(--ok);border-color:rgba(34,197,94,.35)}.chipV.warn{color:var(--warn);border-color:rgba(245,158,11,.4)}.chipV.bad{color:var(--bad);border-color:rgba(239,68,68,.45)}
+.vRow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.veiUps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.veiUp{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.veiPrev{height:150px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--bg2);color:var(--tx3);font-size:13px}
+.veiPrev img{max-width:100%;max-height:100%;object-fit:contain}
+.veiTop{display:flex;gap:14px;flex-wrap:wrap}
+.veiFotos{display:flex;gap:8px}
+.veiFotos img,.veiSem{width:170px;height:130px;border-radius:10px;object-fit:cover;background:var(--bg2);cursor:zoom-in}
+.veiSem{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--tx3);font-size:12px;border:1px dashed var(--line);cursor:default;padding:8px}
+.veiInfo{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px 14px}
+.veiInfo small{display:block;color:var(--tx3);font-size:11.5px}.veiInfo b{font-size:13.5px}
+.veiHist{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;padding-right:4px}
+.veiH{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.veiH.click{cursor:pointer}.veiH.click:hover{border-color:var(--ac)}
+.veiHd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.veiComp{max-width:120px;max-height:90px;border-radius:8px;margin-top:4px;cursor:zoom-in;object-fit:cover}
+@media (max-width:700px){.veiUps{grid-template-columns:1fr}.veiFotos img,.veiSem{width:46vw;height:110px}.veiFoto{width:64px;height:64px;flex-basis:64px}}
 </style>
 </head>
 <body>
@@ -406,6 +438,7 @@ function ico(n) {
     rota: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     painel: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
     os: '<path d="M9 4h6M9 4a2 2 0 0 0-2 2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-1a2 2 0 0 0-2-2"/><path d="M8 12h8M8 16h5"/>',
+    veiculos: '<path d="M3 13l2-5a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 8l2 5v4a1 1 0 0 1-1 1h-1"/><path d="M5 18H4a1 1 0 0 1-1-1v-4h18"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M9.5 17.5h5"/>',
     universo: '<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)"/>',
     clientes: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/>',
     importar: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
@@ -748,6 +781,7 @@ const ROTAS = [
   ["importar", "Importar Inside / Segware", false],
   ["arquivos", "Arquivos", false],
   ["coordenador", "Coordenador", false],
+  ["veiculos", "Veículos", false],
   ["admin", "Admin", false],
 ];
 function permitido(r) {
@@ -758,6 +792,7 @@ function permitido(r) {
   if (r === "coordenador") return pode("coordenador") || S.me.papel === "coordenador";
   if (r === "importar") return pode("os") || pode("clientes");
   if (r === "universo") return pode("universo");
+  if (r === "veiculos") return podeVeic();
   return true;
 }
 function go(r) { if (location.hash !== "#" + r) location.hash = r; else route(); }
@@ -1278,13 +1313,14 @@ VIEWS.clientes = el => {
   const ed = pode("clientes");
   el.innerHTML = `<div class="tabs">${[["todos", "Todos", cl.length], ["ouro", "🥇 Ouro"], ["prata", "🥈 Prata"]].map(([v, l, n]) => `<button class="tab ${FC.tier === v ? "on" : ""}" data-t="${v}">${l}<span class="c">${n ?? cl.filter(c => (c.categoria || "") === v).length}</span></button>`).join("")}</div>
   <div class="tools"><input class="in" id="cB" placeholder="Buscar cliente…" value="${esc(FC.busca)}" style="flex:1">${permitido("universo") ? `<button class="btn" id="cUni">🪐 Universo</button>` : ""}${ed ? `<button class="btn" id="cImp">Colar lista de clientes</button><button class="btn pri" id="cNovo">+ Novo cliente</button>` : ""}</div>
-  ${arr.length ? `<div class="grid">${arr.map(c => { const p = os.filter(o => norm(o.cliente) === norm(c.nome)); const at = p.filter(o => atraso(o) > 0).length; return `<div class="item click" data-c="${esc(c.id)}"><div class="t"><span class="medal ${c.categoria}" style="${c.categoria ? "" : "background:var(--line)"}"></span>${esc(c.nome)}${c.popup && c.popup.modo === "personalizado" ? ' <span title="Popup personalizado">🔔</span>' : c.popup && c.popup.modo === "desligado" ? ' <span title="Popup desligado">🔕</span>' : ""}</div><div class="k">${pillTier(c.categoria)} ${c.codigo ? "· conta " + esc(c.codigo) : ""}${c.grupo ? " · " + esc(c.grupo) : ""}</div>${c.responsavel || c.cidade ? `<div class="k">${c.responsavel ? "Resp.: <b>" + esc(c.responsavel) + "</b>" : ""}${c.responsavel && c.cidade ? " · " : ""}${esc(c.cidade || "")}${c.bairro ? " / " + esc(c.bairro) : ""}</div>` : ""}<div class="k">${p.length} OS pendente(s)${at ? ` · <b style="color:#fca5a5">${at} atrasada(s)</b>` : ""}</div>${c.telefone ? `<div class="k">${esc(c.telefone)}</div>` : ""}${ed ? `<div style="margin-top:8px"><button type="button" class="btn sm" data-ppc="${esc(c.id)}" title="Dias, datas e horários do aviso deste cliente">🔔 Popup${c.popup && c.popup.modo === "personalizado" ? " · " + c.popup.horarios.length + "x/dia" : c.popup && c.popup.modo === "desligado" ? " · desligado" : ""}</button></div>` : ""}</div>`; }).join("")}</div>` : '<div class="empty">Nenhum cliente. Use “Colar lista de clientes” para importar todos de uma vez.</div>'}`;
+  ${arr.length ? `<button class="btn cliTog" id="cTog" type="button">${FC.aberta || FC.busca ? "▲ Fechar lista" : "📋 Abrir lista de clientes"} <span class="c" style="margin-left:4px">${arr.length}</span></button><div class="cliScroll ${FC.aberta || FC.busca ? "" : "fechada"}"><div class="grid">${arr.map(c => { const p = os.filter(o => norm(o.cliente) === norm(c.nome)); const at = p.filter(o => atraso(o) > 0).length; return `<div class="item click" data-c="${esc(c.id)}"><div class="t"><span class="medal ${c.categoria}" style="${c.categoria ? "" : "background:var(--line)"}"></span>${esc(c.nome)}${c.popup && c.popup.modo === "personalizado" ? ' <span title="Popup personalizado">🔔</span>' : c.popup && c.popup.modo === "desligado" ? ' <span title="Popup desligado">🔕</span>' : ""}</div><div class="k">${pillTier(c.categoria)} ${c.codigo ? "· conta " + esc(c.codigo) : ""}${c.grupo ? " · " + esc(c.grupo) : ""}</div>${c.responsavel || c.cidade ? `<div class="k">${c.responsavel ? "Resp.: <b>" + esc(c.responsavel) + "</b>" : ""}${c.responsavel && c.cidade ? " · " : ""}${esc(c.cidade || "")}${c.bairro ? " / " + esc(c.bairro) : ""}</div>` : ""}<div class="k">${p.length} OS pendente(s)${at ? ` · <b style="color:#fca5a5">${at} atrasada(s)</b>` : ""}</div>${c.telefone ? `<div class="k">${esc(c.telefone)}</div>` : ""}${ed ? `<div style="margin-top:8px"><button type="button" class="btn sm" data-ppc="${esc(c.id)}" title="Dias, datas e horários do aviso deste cliente">🔔 Popup${c.popup && c.popup.modo === "personalizado" ? " · " + c.popup.horarios.length + "x/dia" : c.popup && c.popup.modo === "desligado" ? " · desligado" : ""}</button></div>` : ""}</div>`; }).join("")}</div></div>` : '<div class="empty">Nenhum cliente. Use “Colar lista de clientes” para importar todos de uma vez.</div>'}`;
   $$("[data-t]", el).forEach(b => b.onclick = () => { FC.tier = b.dataset.t; renderAll(); });
   $("#cB").oninput = e => { FC.busca = e.target.value; clearTimeout(VIEWS._t); VIEWS._t = setTimeout(() => { renderAll(); const i = $("#cB"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
   $$("[data-c]", el).forEach(d => d.onclick = e => { if (e.target.closest("[data-ppc]")) return; abrirCliente(d.dataset.c); });
   $$("[data-ppc]", el).forEach(b => b.onclick = e => { e.stopPropagation(); abrirPopupCliente(b.dataset.ppc); });
   $("#cNovo") && ($("#cNovo").onclick = () => abrirCliente(null));
   $("#cUni") && ($("#cUni").onclick = () => go("universo"));
+  $("#cTog") && ($("#cTog").onclick = () => { if (FC.busca) { FC.busca = ""; FC.aberta = false; } else FC.aberta = !FC.aberta; renderAll(); });
   $("#cImp") && ($("#cImp").onclick = () => { IMP.destino = "cliente"; go("importar"); });
 };
 function abrirCliente(id) {
@@ -3146,12 +3182,169 @@ function uniRing(b, sx, sy, r, L, back) {
   ctx.restore();
 }
 
+/* =====================================================================
+   VEÍCULOS — cadastro com foto e documento (registro/CRLV) e controle de
+   manutenção: troca de óleo, troca de peças, revisão, pneus, freios…
+   Veículos ficam em coord_veiculos e cada serviço em coord_veicmanut
+   (quem edita: administrador ou quem tem a permissão "Área do coordenador").
+   ===================================================================== */
+const VEIC_TIPOS = ["Moto", "Carro", "Utilitário", "Caminhão", "Outro"];
+const VEIC_SIT = ["Em uso", "Disponível", "Manutenção", "Parada", "Vendida"];
+const MAN_TIPOS = [["oleo", "🛢️ Troca de óleo"], ["peca", "🔩 Troca de peça"], ["revisao", "🧰 Revisão"], ["pneu", "🛞 Pneus"], ["freio", "🛑 Freios"], ["eletrica", "⚡ Elétrica / bateria"], ["lavagem", "🧽 Lavagem"], ["documento", "📄 Documento / licenciamento"], ["multa", "🚨 Multa"], ["outro", "🔧 Outro"]];
+const manNome = k => (MAN_TIPOS.find(x => x[0] === k) || [k, "🔧 " + (k || "Serviço")])[1];
+const VEF = [
+  { k: "tipo", l: "Tipo", t: "select", op: VEIC_TIPOS }, { k: "placa", l: "Placa" }, { k: "marca", l: "Marca" }, { k: "modelo", l: "Modelo" },
+  { k: "ano", l: "Ano" }, { k: "cor", l: "Cor" }, { k: "renavam", l: "Renavam" }, { k: "chassi", l: "Chassi" },
+  { k: "responsavel", l: "Responsável (quem usa)", list: "dlPessV" }, { k: "km", l: "KM atual", t: "number" }, { k: "status", l: "Situação", t: "select", op: VEIC_SIT },
+  { k: "licenciamento", l: "Licenciamento vence em", t: "date" }, { k: "seguro", l: "Seguro vence em", t: "date" },
+  { k: "oleoKm", l: "Trocar óleo a cada (km)", t: "number", ph: "moto 1.000 · carro 10.000" }, { k: "oleoDias", l: "ou a cada (dias)", t: "number", ph: "ex.: 90" },
+  { k: "obs", l: "Observações", t: "area", full: true },
+];
+const FV = { busca: "", sit: "" };
+const podeVeic = () => isAdmin() || pode("coordenador") || S.me?.papel === "coordenador";
+const fmtKm = n => n || n === 0 ? Number(n).toLocaleString("pt-BR") + " km" : "—";
+const fmtR$ = n => (+n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const veicNome = v => [v.placa, [v.marca, v.modelo].filter(Boolean).join(" ")].filter(Boolean).join(" · ") || "Veículo";
+const manDo = id => lista("coord_veicmanut").filter(m => m.veiculo === id).sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")) || (+b.km || 0) - (+a.km || 0));
+function veicKm(v) { return Math.max(+v.km || 0, ...manDo(v.id).map(m => +m.km || 0)); }
+/* situação do óleo: próxima troca por km e/ou por data */
+function oleoStatus(v) {
+  const ul = manDo(v.id).find(m => m.tipo === "oleo"), ik = +v.oleoKm || (v.tipo === "Moto" ? 1000 : 10000), idias = +v.oleoDias || 0, km = veicKm(v);
+  if (!ul) return { cls: "warn", txt: "Sem troca de óleo registrada", ord: 1 };
+  const prKm = (+ul.km || 0) + ik, faltaKm = prKm - km, prData = idias && ul.data ? addDias(ul.data, idias) : "", faltaDias = prData ? diasEntre(hoje(), prData) : null;
+  const venc = faltaKm <= 0 || (faltaDias != null && faltaDias < 0), perto = faltaKm <= ik * .15 || (faltaDias != null && faltaDias <= 7);
+  const det = `próxima em ${fmtKm(prKm)}${prData ? " ou " + br(prData) : ""}`;
+  if (venc) return { cls: "bad", txt: `Óleo vencido · ${faltaKm <= 0 ? "passou " + fmtKm(-faltaKm) : "data passou"}`, det, ord: 0 };
+  if (perto) return { cls: "warn", txt: `Óleo perto · faltam ${fmtKm(Math.max(0, faltaKm))}${faltaDias != null ? " / " + faltaDias + " dia(s)" : ""}`, det, ord: 1 };
+  return { cls: "ok", txt: `Óleo em dia · faltam ${fmtKm(faltaKm)}`, det, ord: 2 };
+}
+function docStatus(v) {
+  const out = [];
+  for (const [k, l] of [["licenciamento", "Licenciamento"], ["seguro", "Seguro"]]) { if (!v[k]) continue; const d = diasEntre(hoje(), v[k]); if (d < 0) out.push({ cls: "bad", txt: `${l} vencido` }); else if (d <= 30) out.push({ cls: "warn", txt: `${l} vence em ${d} dia(s)` }); }
+  return out;
+}
+/* foto: reduz no próprio aparelho antes de salvar (fica leve no banco) */
+function fotoReduzida(file, max = 1000) {
+  return new Promise((ok, no) => {
+    if (!file) return ok(""); if (!/^image\//.test(file.type)) return no(new Error("Escolha uma imagem (foto)."));
+    const r = new FileReader(); r.onerror = () => no(new Error("Não consegui ler a foto"));
+    r.onload = () => { const img = new Image(); img.onerror = () => no(new Error("Foto inválida")); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", .74)); }; img.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+function verFoto(src, titulo) { if (!src) return; modal({ titulo: esc(titulo || "Foto"), wide: true, corpo: `<img src="${src}" alt="" style="max-width:100%;max-height:75vh;display:block;margin:0 auto;border-radius:10px">`, botoes: [{ txt: "Fechar" }] }); }
+
+VIEWS.veiculos = el => {
+  const ed = podeVeic(), vs = lista("coord_veiculos"), ms = lista("coord_veicmanut"), mes = hoje().slice(0, 7);
+  const arr = vs.filter(v => (!FV.sit || (v.status || "Em uso") === FV.sit) && (!FV.busca || norm([v.placa, v.marca, v.modelo, v.responsavel, v.tipo, v.cor].join(" ")).includes(norm(FV.busca))))
+    .map(v => ({ v, o: oleoStatus(v) })).sort((a, b) => a.o.ord - b.o.ord || String(a.v.placa || "").localeCompare(String(b.v.placa || "")));
+  const nOleo = vs.filter(v => oleoStatus(v).cls !== "ok").length, nMan = vs.filter(v => v.status === "Manutenção").length, gMes = ms.filter(m => String(m.data || "").slice(0, 7) === mes).reduce((s, m) => s + (+m.valor || 0), 0);
+  const motos = lista("coord_motos");
+  el.innerHTML = `<div class="kpis veiKpi">
+      <div class="kpi"><div class="l">Veículos</div><div class="v">${vs.length}</div></div>
+      <div class="kpi"><div class="l">Óleo vencido ou perto</div><div class="v" style="color:${nOleo ? "var(--warn)" : "var(--ok)"}">${nOleo}</div></div>
+      <div class="kpi"><div class="l">Em manutenção</div><div class="v">${nMan}</div></div>
+      <div class="kpi"><div class="l">Gasto no mês</div><div class="v">${fmtR$(gMes)}</div></div></div>
+    <div class="tabs">${[["", "Todos", vs.length], ...VEIC_SIT.map(s => [s, s, vs.filter(v => (v.status || "Em uso") === s).length])].filter(x => x[0] === "" || x[2]).map(([v, l, n]) => `<button class="tab ${FV.sit === v ? "on" : ""}" data-vs="${esc(v)}">${esc(l)}<span class="c">${n}</span></button>`).join("")}</div>
+    <div class="tools"><input class="in" id="vB" placeholder="Buscar placa, modelo, responsável…" value="${esc(FV.busca)}" style="flex:1">${ed ? `<button class="btn pri" id="vNovo">+ Novo veículo</button>` : ""}</div>
+    ${ed && !vs.length && motos.length ? `<div class="card" style="margin-bottom:12px"><b>Você já tem ${motos.length} moto(s) no Coordenador.</b> <button class="btn sm" id="vImpMotos">Trazer para Veículos</button></div>` : ""}
+    ${arr.length ? `<div class="grid veiGrid">${arr.map(({ v, o }) => { const ul = manDo(v.id)[0], ds = docStatus(v); return `<div class="item click veiCard" data-v="${esc(v.id)}">
+        <div class="veiFoto">${v.foto ? `<img src="${v.foto}" alt="">` : `<span>${v.tipo === "Moto" ? "🏍️" : v.tipo === "Caminhão" ? "🚚" : "🚗"}</span>`}</div>
+        <div class="veiTx"><div class="t">${esc(v.placa || "Sem placa")} <span class="muted" style="font-weight:500">${esc([v.marca, v.modelo, v.ano].filter(Boolean).join(" "))}</span></div>
+        <div class="muted" style="font-size:12.5px">${esc(v.tipo || "Veículo")} · ${esc(v.status || "Em uso")}${v.responsavel ? " · " + esc(v.responsavel) : ""} · ${fmtKm(veicKm(v))}</div>
+        <div class="veiChips"><span class="chipV ${o.cls}">${esc(o.txt)}</span>${ds.map(d => `<span class="chipV ${d.cls}">${esc(d.txt)}</span>`).join("")}</div>
+        ${ul ? `<div class="muted" style="font-size:12px;margin-top:4px">Último: ${esc(manNome(ul.tipo))} · ${br(ul.data)}${ul.km ? " · " + fmtKm(ul.km) : ""}</div>` : ""}</div></div>`; }).join("")}</div>`
+      : `<div class="empty">${vs.length ? "Nenhum veículo com esse filtro." : "Nenhum veículo cadastrado ainda." + (ed ? " Toque em “+ Novo veículo”." : "")}</div>`}`;
+  $$("[data-vs]", el).forEach(b => b.onclick = () => { FV.sit = b.dataset.vs; renderAll(); });
+  $("#vB").oninput = e => { FV.busca = e.target.value; clearTimeout(VIEWS._t); VIEWS._t = setTimeout(() => { renderAll(); const i = $("#vB"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+  $$("[data-v]", el).forEach(d => d.onclick = () => abrirVeiculo(d.dataset.v));
+  $("#vNovo") && ($("#vNovo").onclick = () => editarVeiculo(null));
+  $("#vImpMotos") && ($("#vImpMotos").onclick = async () => { try { await salvarVarios(motos.map(m => ({ tipo: "coord_veiculos", id: "v_" + m.id, dados: { tipo: "Moto", placa: m.placa || "", modelo: m.modelo || "", responsavel: m.responsavel || "", km: m.km || "", status: m.status || "Em uso", obs: m.obs || "", oleoKm: 1000 } }))); toast("Motos trazidas para Veículos", "ok"); } catch (e) { toast(e.message, "bad"); } });
+};
+
+function editarVeiculo(id) {
+  const v0 = id ? { ...T("coord_veiculos")[id] } : { tipo: "Moto", status: "Em uso" }, fotos = { foto: v0.foto || "", doc: v0.doc || "" };
+  const pess = [...lista("coord_funcionarios").map(f => f.nome), ...lista("coord_tecnicos").map(f => f.nome), ...S.users.map(u => u.nome)];
+  const caixa = (k, l) => `<div class="veiUp"><b>${l}</b><div class="veiPrev" data-prev="${k}">${fotos[k] ? `<img src="${fotos[k]}" alt="">` : "<span>sem foto</span>"}</div><div class="vRow"><label class="btn sm">📷 Tirar / escolher<input type="file" accept="image/*" data-up="${k}" hidden></label>${fotos[k] ? `<button type="button" class="btn sm" data-rm="${k}">Tirar</button>` : ""}</div></div>`;
+  const root = modal({
+    titulo: id ? "Editar " + esc(veicNome(v0)) : "Novo veículo", wide: true,
+    corpo: `<div class="veiUps">${caixa("foto", "Foto do veículo")}${caixa("doc", "Documento (registro / CRLV)")}</div>${campos(VEF, v0)}${datalist("dlPessV", pess)}`,
+    botoes: [
+      ...(id ? [{ txt: "Excluir", cls: "bad", fn: async () => { if (!await confirma("Excluir " + veicNome(v0) + " e todo o histórico de manutenção dele?")) return false; for (const m of manDo(id)) await API.del("coord_veicmanut", m.id); await excluir("coord_veiculos", id); } }] : []),
+      { txt: "Cancelar" },
+      { txt: "Salvar", cls: "pri", fn: async r => { const d = { ...v0, ...ler(VEF, r), foto: fotos.foto, doc: fotos.doc }; delete d.id; d.placa = String(d.placa || "").toUpperCase().trim(); if (!d.placa && !d.modelo) throw new Error("Informe a placa ou o modelo"); const nid = id || "v_" + uid(); await salvar("coord_veiculos", nid, d); toast("Veículo salvo", "ok"); if (!id) setTimeout(() => abrirVeiculo(nid), 200); } },
+    ]
+  });
+  const liga = () => {
+    $$("[data-up]", root).forEach(i => i.onchange = async () => { try { fotos[i.dataset.up] = await fotoReduzida(i.files[0], i.dataset.up === "doc" ? 1400 : 1000); refaz(i.dataset.up); } catch (e) { toast(e.message, "bad"); } });
+    $$("[data-rm]", root).forEach(b => b.onclick = () => { fotos[b.dataset.rm] = ""; refaz(b.dataset.rm); });
+  };
+  const refaz = k => { const box = root.querySelector(`[data-prev="${k}"]`).closest(".veiUp"); box.outerHTML = caixa(k, k === "foto" ? "Foto do veículo" : "Documento (registro / CRLV)"); liga(); };
+  liga();
+}
+
+function abrirVeiculo(id) {
+  const v = { id, ...T("coord_veiculos")[id] }; if (!v.placa && !v.modelo) return;
+  const ed = podeVeic(), hs = manDo(id), o = oleoStatus(v), ds = docStatus(v), tot = hs.reduce((s, m) => s + (+m.valor || 0), 0), ano = hoje().slice(0, 4), totAno = hs.filter(m => String(m.data || "").startsWith(ano)).reduce((s, m) => s + (+m.valor || 0), 0);
+  const info = [["Tipo", v.tipo], ["Situação", v.status || "Em uso"], ["Responsável", v.responsavel], ["KM atual", fmtKm(veicKm(v))], ["Ano / cor", [v.ano, v.cor].filter(Boolean).join(" · ")], ["Renavam", v.renavam], ["Chassi", v.chassi], ["Licenciamento", v.licenciamento ? br(v.licenciamento) : ""], ["Seguro", v.seguro ? br(v.seguro) : ""], ["Óleo a cada", (+v.oleoKm ? fmtKm(v.oleoKm) : (v.tipo === "Moto" ? "1.000 km" : "10.000 km") + " (padrão)") + (+v.oleoDias ? " ou " + v.oleoDias + " dias" : "")]].filter(x => x[1]);
+  const root = modal({
+    titulo: (v.tipo === "Moto" ? "🏍️ " : "🚗 ") + esc(veicNome(v)), wide: true,
+    corpo: `<div class="veiTop">
+        <div class="veiFotos">${v.foto ? `<img src="${v.foto}" alt="Foto do veículo" data-vf="foto" title="Ampliar">` : `<div class="veiSem">Sem foto do veículo</div>`}${v.doc ? `<img src="${v.doc}" alt="Documento" data-vf="doc" title="Ver documento">` : `<div class="veiSem">Sem foto do documento</div>`}</div>
+        <div style="flex:1;min-width:220px"><div class="veiChips" style="margin-bottom:8px"><span class="chipV ${o.cls}">${esc(o.txt)}</span>${ds.map(d => `<span class="chipV ${d.cls}">${esc(d.txt)}</span>`).join("")}</div>
+        ${o.det ? `<div class="muted" style="font-size:12.5px;margin-bottom:8px">Óleo: ${esc(o.det)}</div>` : ""}
+        <div class="veiInfo">${info.map(([l, x]) => `<div><small>${esc(l)}</small><b>${esc(x)}</b></div>`).join("")}</div>
+        ${v.obs ? `<p class="muted" style="margin:8px 0 0;white-space:pre-wrap">${esc(v.obs)}</p>` : ""}</div></div>
+      ${ed ? `<div class="msBt" style="margin:14px 0 6px"><button class="btn pri" data-vm="oleo" type="button">🛢️ Troca de óleo</button><button class="btn" data-vm="peca" type="button">🔩 Troca de peça</button><button class="btn" data-vm="" type="button">+ Outro serviço</button><button class="btn" id="vKm" type="button">📍 Atualizar KM</button><button class="btn" id="vEd" type="button">✎ Editar veículo</button></div>` : ""}
+      <h3 style="margin:16px 0 8px;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline">Histórico de manutenção (${hs.length})<span class="muted" style="font-weight:500;font-size:12.5px">Total ${fmtR$(tot)} · em ${ano}: ${fmtR$(totAno)}</span></h3>
+      ${hs.length ? `<div class="veiHist">${hs.map(m => `<div class="veiH ${ed ? "click" : ""}" data-vh="${esc(m.id)}"><div class="veiHd"><b>${esc(manNome(m.tipo))}</b><span class="muted">${br(m.data)}${m.km ? " · " + fmtKm(m.km) : ""}</span><span class="sp" style="flex:1"></span>${+m.valor ? `<b>${fmtR$(m.valor)}</b>` : ""}</div>
+        ${m.pecas ? `<div>${esc(m.pecas)}</div>` : ""}${m.oficina || m.obs ? `<div class="muted" style="font-size:12.5px">${esc([m.oficina, m.obs].filter(Boolean).join(" · "))}</div>` : ""}${m.foto ? `<img src="${m.foto}" alt="Comprovante" class="veiComp" data-vc="${esc(m.id)}">` : ""}</div>`).join("")}</div>`
+        : `<div class="empty">Nenhum serviço registrado ainda.${ed ? " Registre a última troca de óleo para o app avisar a próxima." : ""}</div>`}`,
+    botoes: [{ txt: "Fechar" }]
+  });
+  $$("[data-vf]", root).forEach(i => i.onclick = () => verFoto(i.dataset.vf === "doc" ? v.doc : v.foto, i.dataset.vf === "doc" ? "Documento · " + veicNome(v) : veicNome(v)));
+  $$("[data-vc]", root).forEach(i => i.onclick = e => { e.stopPropagation(); verFoto(T("coord_veicmanut")[i.dataset.vc]?.foto, "Comprovante"); });
+  $$("[data-vm]", root).forEach(b => b.onclick = () => registrarServico(id, null, b.dataset.vm));
+  $$("[data-vh]", root).forEach(d => d.classList.contains("click") && (d.onclick = () => registrarServico(id, d.dataset.vh)));
+  $("#vEd", root) && ($("#vEd", root).onclick = () => editarVeiculo(id));
+  $("#vKm", root) && ($("#vKm", root).onclick = () => {
+    modal({ titulo: "📍 Atualizar KM · " + esc(veicNome(v)), corpo: `<div class="form"><label class="full">KM atual no painel<input class="in" type="number" name="km" value="${veicKm(v) || ""}" inputmode="numeric"></label></div>`,
+      botoes: [{ txt: "Cancelar" }, { txt: "Salvar KM", cls: "pri", fn: async r => { const k = +r.querySelector("[name=km]").value; if (!k) throw new Error("Informe o KM"); const d = { ...T("coord_veiculos")[id], km: k }; delete d.id; await salvar("coord_veiculos", id, d); toast("KM atualizado", "ok"); setTimeout(() => abrirVeiculo(id), 150); } }] });
+  });
+}
+
+function registrarServico(vid, mid, tipo) {
+  const v = { id: vid, ...T("coord_veiculos")[vid] }, m0 = mid ? { ...T("coord_veicmanut")[mid] } : { tipo: tipo || "revisao", data: hoje(), km: veicKm(v) || "" }; let foto = m0.foto || "";
+  const MF = [{ k: "tipo", l: "Serviço", t: "select", op: MAN_TIPOS }, { k: "data", l: "Data", t: "date" }, { k: "km", l: "KM no dia", t: "number" }, { k: "valor", l: "Valor (R$)", t: "number" },
+    { k: "pecas", l: "O que foi trocado / feito", t: "area", full: true }, { k: "oficina", l: "Oficina / onde" }, { k: "obs", l: "Observações" }];
+  const fBox = () => `<div class="veiUp" id="mFoto"><b>Foto do comprovante / nota (opcional)</b><div class="veiPrev">${foto ? `<img src="${foto}" alt="">` : "<span>sem foto</span>"}</div><div class="vRow"><label class="btn sm">📷 Tirar / escolher<input type="file" accept="image/*" hidden></label>${foto ? `<button type="button" class="btn sm" data-rmf>Tirar</button>` : ""}</div></div>`;
+  const root = modal({
+    titulo: (mid ? "Editar serviço · " : "Registrar serviço · ") + esc(veicNome(v)), wide: true,
+    corpo: campos(MF, m0) + `<div class="muted" style="font-size:12.5px;margin:-4px 0 10px">Dica: na troca de óleo, escreva também o óleo e os filtros (ex.: óleo 10W30 1L + filtro de óleo).</div>` + fBox(),
+    botoes: [
+      ...(mid ? [{ txt: "Excluir", cls: "bad", fn: async () => { if (!await confirma("Excluir este registro?")) return false; await excluir("coord_veicmanut", mid); setTimeout(() => abrirVeiculo(vid), 150); } }] : []),
+      { txt: "Cancelar", fn: () => setTimeout(() => abrirVeiculo(vid), 50) },
+      { txt: "Salvar", cls: "pri", fn: async r => {
+        const d = { ...m0, ...ler(MF, r), veiculo: vid, foto }; delete d.id; if (!d.data) throw new Error("Informe a data");
+        if (d.valor !== "" && d.valor != null) d.valor = String(d.valor).replace(",", ".");
+        const itens = [{ tipo: "coord_veicmanut", id: mid || "vm_" + uid(), dados: d }];
+        if (+d.km > (+v.km || 0)) { const nv = { ...T("coord_veiculos")[vid], km: +d.km }; delete nv.id; itens.push({ tipo: "coord_veiculos", id: vid, dados: nv }); } /* o KM do veículo acompanha o maior KM registrado */
+        await salvarVarios(itens); toast("Serviço registrado", "ok"); setTimeout(() => abrirVeiculo(vid), 150);
+      } },
+    ]
+  });
+  const liga = () => { const b = $("#mFoto", root); b.querySelector("input[type=file]").onchange = async e => { try { foto = await fotoReduzida(e.target.files[0], 1200); b.outerHTML = fBox(); liga(); } catch (er) { toast(er.message, "bad"); } };
+    const rm = b.querySelector("[data-rmf]"); if (rm) rm.onclick = () => { foto = ""; b.outerHTML = fBox(); liga(); }; };
+  liga();
+}
+
 /* ============================================================
    ATUALIZAÇÕES — pop-up de novidades para toda a equipe
    (a cada versão nova: troque APP_VERSAO e acrescente no topo de NOVIDADES)
    ============================================================ */
-const APP_VERSAO = "2026.12.16-4";
+const APP_VERSAO = "2026.12.16-5";
 const NOVIDADES = [
+  { v: "2026.12.16-5", data: "16/12/2026", itens: ["📋 Clientes: a lista agora fica recolhida — toque em Abrir lista de clientes e ela abre numa caixa com barra de rolagem (a busca abre sozinha)", "🚗 Nova aba Veículos: cadastro com foto do veículo e do documento (registro/CRLV), placa, renavam, KM, responsável, licenciamento e seguro", "🛢️ Controle de manutenção: troca de óleo, troca de peças, revisão, pneus, freios… com data, KM, valor, oficina e foto da nota; o app avisa quando o óleo está perto ou vencido e soma os gastos"] },
   { v: "2026.12.16-4", data: "16/12/2026", itens: ["🔄 Universo em 360°: arraste para girar o sistema inteiro e inclinar a vista; toque num planeta e arraste para girar o próprio planeta e ver os polos — o giro desliza e para devagar", "🖐️ Mover o mapa: botão direito ou Shift + arrastar (no celular, dois dedos)"] },
   { v: "2026.12.16-3", data: "16/12/2026", itens: ["☀️ Universo: o sol agora aparece limpo, sem o símbolo da BASE no meio"] },
   { v: "2026.12.16-2", data: "16/12/2026", itens: ["🪐 Universo agora tem lugar próprio no menu e uma permissão só para ele: o administrador escolhe quem pode ver (Admin → usuário → Ver o Universo de clientes)"] },
